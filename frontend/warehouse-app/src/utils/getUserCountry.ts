@@ -21,9 +21,9 @@ export async function fetchUserCountryByIP(): Promise<UserCountry> {
     }
     const data = await res.json();
     return {
-      countryName: data.country_name,
-      currency: data.currency,
-      countryCode: data.country_code
+      countryName: DEFAULT_LOCATION.countryName, // TODO: Reset location: data.country_name,
+      currency: DEFAULT_CURRENCY_INFO.code, // TODO: Reset location: data.currency,
+      countryCode: DEFAULT_LOCATION.countryCode // TODO: Reset location: data.country_code
     };
   } catch (error) {
       console.log('Error occured fetchUserCountryByIP', error)

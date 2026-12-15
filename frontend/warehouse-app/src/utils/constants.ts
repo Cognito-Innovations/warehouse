@@ -67,15 +67,15 @@ export const orderStatusPhrases: { [key: string]: string } = {
 export const GUEST_LOCATION_STORAGE_KEY = "guest_location";
 
 export const DEFAULT_CURRENCY_INFO = {
-  code: "INR", // USD
-  symbol: "₹", // $
+  code: "USD", // USD // INR
+  symbol: "$", // $ // ₹
   rate: 1.00, // 1.00
 }
 
 
 export const DEFAULT_LOCATION = {
-  countryName: "India", // United States of America
-  countryCode: "IN" // US
+  countryName: "USA", // United States of America //India
+  countryCode: "US" // US //IN
 }
 
 export const INR_CURRENCY = {
