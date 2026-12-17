@@ -3,15 +3,15 @@ export const PAYMENT_GATEWAY = {
   PAYPAL: 'paypal',
 } as const;
 
-export const DEFAULT_CURRENCY_CODE = 'USD';
+export const DEFAULT_CURRENCY_CODE = 'MVR'; //USD
 
 export const INR_CURRENCY_CODE = 'INR';
 
-export const DEFAULT_CURRENCY_SYMBOL = '$';
+export const DEFAULT_CURRENCY_SYMBOL = 'ރ'; // $
 
 export const DEFAULT_CURRENCY_RATE = 1;
 
-export const DEFAULT_COUNTRY_CODE = 'US';
+export const DEFAULT_COUNTRY_CODE = 'MV';
 
 export const DEFAULT_CURRENCY = {
   code: DEFAULT_CURRENCY_CODE,
@@ -36,6 +36,7 @@ export const CACHE_TTL_SECONDS = 25 * 60 * 60; // Slightly more than 24h
 export const DEFAULT_USER_PREFERENCE = {
   COURIER: '1d54af16-2b48-48af-b93e-e79f11f32908',
   CURRENCY: '2aff9b99-0149-4d24-91e7-73aac0fbc9a8',
+  COUNTRY: '85593ba9-bddc-469a-b86b-698fbb7b94f8',
 };
 
 export const CACHE_KEY = {
