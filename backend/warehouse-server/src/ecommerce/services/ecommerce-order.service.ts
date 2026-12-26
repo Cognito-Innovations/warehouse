@@ -21,6 +21,7 @@ import { PaymentService } from './payment.service';
 import { CartService } from './ecommerce-cart.service';
 import { EcommerceUserDeliverySelection } from '../entities/ecommerce_user_delivery_selections.entity';
 import { PayPalCaptureResource } from 'src/types/paypal-webhook.types';
+import { isSupportedImage, isSupportedPdf } from '../utils/image_pdf.utils';
 
 export interface OrderWithDetails extends EcommercePayment {
   total_amount: number;
@@ -86,7 +87,7 @@ export class OrderService {
       const discountPercentage = Number(product?.discount_percentage || 0);
 
       const discountPerUnitUSD = basePrice * (discountPercentage / 100);
-      const discountedUnitPriceUSD = basePrice - discountPerUnitUSD;
+      // const discountedUnitPriceUSD = basePrice - discountPerUnitUSD;
 
       totalDiscountUSD += discountPerUnitUSD * item.quantity;
       totalItemsPaidUSDRaw += basePrice * item.quantity;
@@ -225,7 +226,7 @@ export class OrderService {
     const payment = this.paymentRepository.create({
       order_number: orderNumber,
       status: Status.PENDING,
-      payment_gateway: PAYMENT_GATEWAY.PAYPAL,
+      payment_gateway: PAYMENT_GATEWAY.UNKNOWN,
       payment_mode: 'UNKNOWN',
     });
 
@@ -241,7 +242,11 @@ export class OrderService {
           where: { id: item.product_id },
         });
 
-        if (!product || product.stock_quantity < item.quantity) {
+        if (
+          !product ||
+          item.quantity <= 0 ||
+          product.stock_quantity < item.quantity
+        ) {
           throw new BadRequestException(
             `Insufficient stock for product ${item.product_id}`,
           );
@@ -448,6 +453,26 @@ export class OrderService {
     return payment;
   }
 
+  processOrderByFile = async (
+    orderId: string,
+    file: unknown,
+  ): Promise<{ orderId: string }> => {
+    const isImage = isSupportedImage(file) && file.size === file.buffer.length;
+    const isPdf = isSupportedPdf(file);
+
+    if (!isImage && !isPdf) {
+      throw new BadRequestException(
+        'The uploaded file is not a supported image or PDF',
+      );
+    }
+
+    await this.processOrderPayment(orderId);
+
+    return {
+      orderId,
+    };
+  };
+
   async updateOrderStatus(
     id: string,
     status: Status,
@@ -535,10 +560,8 @@ export class OrderService {
         );
       }
 
-      const captureData =
-        await this.paymentService.capturePayPalPayment(payment);
-
-      this.paymentService.applyPayPalToOrder(payment, captureData);
+      // await this.paymentService.capturePayPalPayment(payment);
+      // this.paymentService.applyPayPalToOrder(payment, captureData);
 
       return this.finalizeSuccessfulPayment(payment);
     } catch (error) {
@@ -550,37 +573,35 @@ export class OrderService {
   private async finalizeSuccessfulPayment(
     payment: EcommercePayment,
   ): Promise<EcommercePayment> {
-    if (payment.status === Status.PAID) {
-      return payment;
-    }
-
-    if (payment.status !== Status.PENDING) {
-      throw new BadRequestException(
-        'Payment already processed or invalid status',
-      );
-    }
-
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
     try {
-      const lockedPayment = await queryRunner.manager.findOne(
-        EcommercePayment,
-        {
-          where: { id: payment.id },
-          lock: { mode: 'pessimistic_write' },
-          relations: ['items', 'items.user_item', 'items.product'],
-        },
-      );
+      const lockedPayment = await queryRunner.manager
+        .getRepository(EcommercePayment)
+        .createQueryBuilder('p')
+        .leftJoinAndSelect('p.items', 'items')
+        .leftJoinAndSelect('items.user_item', 'user_item')
+        .leftJoinAndSelect('items.product', 'product')
+        .where('p.id = :id', { id: payment.id })
+        .setLock('pessimistic_write', undefined, ['p'])
+        .getOne();
 
       if (!lockedPayment) {
         throw new NotFoundException('Order not found');
       }
 
+      // Idempotency check against the database record
       if (lockedPayment.status === Status.PAID) {
         await queryRunner.commitTransaction();
         return lockedPayment;
+      }
+
+      if (lockedPayment.status !== Status.PENDING) {
+        throw new BadRequestException(
+          'Payment already processed or invalid status',
+        );
       }
 
       await this.decreaseProductStock(lockedPayment, queryRunner.manager);
@@ -589,23 +610,30 @@ export class OrderService {
 
       await queryRunner.manager.update(
         EcommerceUserProductStatus,
-        { id: In(userItemIds) },
-        { status: UserProductStatus.ORDERED },
+        {
+          id: In(userItemIds),
+          status: UserProductStatus.CART,
+        },
+        {
+          status: UserProductStatus.ORDERED,
+        },
       );
 
       lockedPayment.status = Status.PAID;
-
       await queryRunner.manager.save(lockedPayment);
+
+      await queryRunner.commitTransaction();
 
       const userId = lockedPayment.items[0]?.user_item?.user_id;
       if (userId) {
         await this.cartService.clearSelectedDeliveryOption(userId);
       }
 
-      await queryRunner.commitTransaction();
       return lockedPayment;
     } catch (err) {
-      await queryRunner.rollbackTransaction();
+      if (queryRunner.isTransactionActive) {
+        await queryRunner.rollbackTransaction();
+      }
       throw err;
     } finally {
       await queryRunner.release();

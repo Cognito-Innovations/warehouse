@@ -288,6 +288,27 @@ export const ecommerceService = {
     }  
   },
 
+  async processOrderByImage(orderId: string, file: File) {
+    try {
+      const formData = new FormData();
+      formData.append('paymentfile', file);
+      const response = await api.post(
+        `/ecommerce-orders/${orderId}/process-payment-file`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        },
+      );
+      if (response.status !== 200 && response.status !== 201) {
+        throw new Error('Failed to process payment file!');
+      }
+      return response.data;
+    } catch (error) {
+      console.error('Failed to process payment file:', error);
+      throw error;
+    }
+  },
+
   async captureOrder(orderId: string): Promise<any> {
     try {
       const response = await api.post(`/ecommerce-orders/${orderId}/capture`);

@@ -13,7 +13,6 @@ interface InitiateOrderData {
 
 interface PayPalPaymentConfig {
   orderId: string;
-  paypalOrderId: string;
   orderCurrency: string;
 }
 
@@ -49,15 +48,10 @@ export const useOrderPayment = () => {
         };
 
         const initiateResponse = await ecommerceService.initiateOrder(orderData);
-        const { orderId, paymentSessionId } = initiateResponse;
-
-        if (!paymentSessionId) {
-          throw new Error("Failed to initiate payment session");
-        }
+        const { orderId } = initiateResponse;
 
         return {
           orderId,
-          paypalOrderId: paymentSessionId,
           orderCurrency: DEFAULT_CURRENCY_INFO.code,
         };
       } catch (err) {

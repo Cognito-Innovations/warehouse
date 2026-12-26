@@ -2,13 +2,15 @@ import {
   Controller,
   Get,
   Post,
-  Put,
   Body,
   Param,
   UseGuards,
   Request,
   Patch,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { OrderService } from '../services/ecommerce-order.service';
 import { CreateOrderDto } from '../dto/order/create-order.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
@@ -76,6 +78,15 @@ export class OrderController {
     return this.orderService.findByOrderNumber(orderNumber);
   }
 
+  @Post(':id/process-payment-file')
+  @UseInterceptors(FileInterceptor('paymentfile'))
+  processOrderByFile(
+    @Param('id') id: string,
+    @UploadedFile() paymentfile: unknown,
+  ) {
+    return this.orderService.processOrderByFile(id, paymentfile);
+  }
+
   @Patch(':id/status')
   async updateOrderStatus(
     @Param('id') id: string,
@@ -85,13 +96,14 @@ export class OrderController {
     return this.orderService.updateOrderStatus(id, status, comment);
   }
 
-  @Put(':id/payment-status')
-  async updatePaymentStatus(@Param('id') id: string) {
-    return this.orderService.processOrderPayment(id);
-  }
+  // TODO: Remove if unuse
+  // @Put(':id/payment-status')
+  // async updatePaymentStatus(@Param('id') id: string) {
+  //   return this.orderService.processOrderPayment(id);
+  // }
 
-  @Post(':id/capture')
-  async captureOrder(@Param('id') id: string) {
-    return this.orderService.processOrderPayment(id);
-  }
+  // @Post(':id/capture')
+  // async captureOrder(@Param('id') id: string) {
+  //   return this.orderService.processOrderPayment(id);
+  // }
 }

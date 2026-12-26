@@ -6,9 +6,6 @@ interface OrderTotalsProps {
   subtotal: number;
   discount: number;
   deliveryFee: number;
-  platformFee: number;
-  // taxes: number;
-  // serviceCharge: number;
   payable_total: number;
   formatPrice: (amount: number) => string;
 }
@@ -17,9 +14,6 @@ export const OrderTotals: React.FC<OrderTotalsProps> = ({
   subtotal,
   discount,
   deliveryFee,
-  platformFee,
-  // taxes,
-  // serviceCharge,
   payable_total,
   formatPrice,
 }) => {
@@ -86,63 +80,6 @@ export const OrderTotals: React.FC<OrderTotalsProps> = ({
           </Typography>
         </Stack>
       </Box>
-
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Typography
-          variant="body1"
-          fontWeight={500}
-          color="text.primary"
-          sx={{ fontSize: { xs: "0.875rem", md: "1rem" } }}
-        >
-          Platform Fee (5%)
-        </Typography>
-        <Typography
-          variant="body1"
-          fontWeight={500}
-          color="text.primary"
-          sx={{ fontSize: { xs: "0.875rem", md: "1rem" } }}
-        >
-          {formatPrice(platformFee)}
-        </Typography>
-      </Box>
-
-      {/* <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Typography
-          variant="body1"
-          fontWeight={500}
-          color="text.primary"
-          sx={{ fontSize: { xs: "0.875rem", md: "1rem" } }}
-        >
-          Taxes (2%)
-        </Typography>
-        <Typography
-          variant="body1"
-          fontWeight={500}
-          color="text.primary"
-          sx={{ fontSize: { xs: "0.875rem", md: "1rem" } }}
-        >
-          {formatPrice(taxes)}
-        </Typography>
-      </Box> */}
-
-      {/* <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Typography
-          variant="body1"
-          fontWeight={500}
-          color="text.primary"
-          sx={{ fontSize: { xs: "0.875rem", md: "1rem" } }}
-        >
-          Service Charge
-        </Typography>
-        <Typography
-          variant="body1"
-          fontWeight={500}
-          color="text.primary"
-          sx={{ fontSize: { xs: "0.875rem", md: "1rem" } }}
-        >
-          {formatPrice(serviceCharge)}
-        </Typography>
-      </Box> */}
 
       <Divider sx={{ my: { xs: 1, md: 1.5 } }} />
 

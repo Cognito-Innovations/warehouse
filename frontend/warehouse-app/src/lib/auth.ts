@@ -74,7 +74,7 @@ export const authOptions: NextAuthOptions = {
           (user as any).suite_no = data.suite_no;
           (user as any).identifier = data.identifier;
         } catch (err) {
-          console.error("Error calling Nest backend:", err);
+          console.error("Error calling Next backend:", err);
           return false;
         }
       }
@@ -96,6 +96,7 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
 
+    //TODO: We need to improve the this sessiion,
     async session({ session, token }) {
       if (token?.user_id) {
         (session.user as any) = {

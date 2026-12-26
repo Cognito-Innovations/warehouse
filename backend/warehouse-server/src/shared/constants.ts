@@ -1,6 +1,7 @@
 export const PAYMENT_GATEWAY = {
   CASHFREE: 'cashfree',
   PAYPAL: 'paypal',
+  UNKNOWN: 'unknown',
 } as const;
 
 export const DEFAULT_CURRENCY_CODE = 'MVR'; //USD

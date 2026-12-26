@@ -6,27 +6,25 @@ import { Payment } from "@mui/icons-material";
 import { toast } from "sonner";
 
 import { useDetectUserLocation } from "@/store/useDetectUserLocation";
-import { usePayPalPayment } from "@/hooks/usePayPalPayment";
 import { useOrderPayment } from "@/hooks/useOrderPayment";
 import { OrderSuccessModal } from "../OrderSuccessModal";
 import { OrderItemsList } from "./OrderItemsList";
 import { OrderTotals } from "./OrderTotals";
-import { PaymentButton } from "./PaymentButton";
-import { PayPalButtonContainer } from "./PayPalButtonContainer";
+import PhotoOrPdfUpload from "./PaymentUpload";
 import { ProcessingPaymentDialog } from "./ProcessingPaymentDialog";
 import { CartItem } from "@/types/ecommerce";
 import { convertToUSD } from "@/utils/priceUtils";
 import { DEFAULT_CURRENCY_INFO } from "@/utils/constants";
+import { OrderFailedModal } from "../orderFailedModal";
 
 interface OrderTotalsData {
   subtotal: number;
   discount: number;
   deliveryFee: number;
   platformFee: number;
-  // taxes: number;
-  // serviceCharge: number;
   payable_total: number;
 }
+
 
 interface OrderSummaryProps {
   items: CartItem[];
@@ -48,12 +46,13 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
 }) => {
   const { currencyCode, currencyRate } = useDetectUserLocation();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showFailureModal, setShowFailureModal] = useState(false)
   const [isFinalizingPayment, setIsFinalizingPayment] = useState(false);
 
   const formatPriceWithOptionalLocal = useCallback((amount: number) => {
     const usdAmount = convertToUSD(amount, currencyCode, currencyRate);
     const usdText = `$${usdAmount.toFixed(2)}`;
-    
+
     if (currencyCode === DEFAULT_CURRENCY_INFO.code) {
       return usdText;
     }
@@ -62,55 +61,37 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   }, [currencyCode, currencyRate]);
 
   const { isProcessing, initiateOrder } = useOrderPayment();
-  const { showPayPal, initializePayment, resetPayment } = usePayPalPayment({
-    onProcessing: () => {
-      setIsFinalizingPayment(true);
-    },
-    onSuccess: async () => {
-      try {
-        onOrderSuccess?.();
-        setIsFinalizingPayment(false);
-        setShowSuccessModal(true);
-        resetPayment();
-      } catch (error) {
-        toast.error("Order update error");
-      } finally {
-        setIsFinalizingPayment(false);
-      }
-    },
-    onFailure: () => {
-        setIsFinalizingPayment(false);
+
+  const onPaymentSuccess = async () => {
+    try {
+      onOrderSuccess?.();
+      setIsFinalizingPayment(false);
+      setShowSuccessModal(true);
     }
-  });
+    catch (error) {
+      toast.error("Order update error");
+    }
+  };
+
+  const onPaymentFailure = async () => {
+    setShowFailureModal(true)
+  }
 
   const handlePaymentAndOrder = useCallback(async () => {
     if (!items.length || !shippingAddress) {
       toast.error("No items to checkout.");
       return;
     }
-
-    resetPayment();
-
     const paymentConfig = await initiateOrder(items, shippingAddress);
-
-    if (paymentConfig) {
-      initializePayment(paymentConfig);
+    if (!paymentConfig) {
+      throw new Error("Unable to initiate order.");
     }
+    return paymentConfig;
   }, [
     items,
     shippingAddress,
-    initiateOrder,
-    initializePayment,
-    resetPayment,
+    initiateOrder
   ]);
-
-  const hasAddress = !!shippingAddress && shippingAddress.trim().length > 0;
-  const isButtonDisabled =
-    isProcessing ||
-    !hasAddress ||
-    addressLoading ||
-    items.length === 0 ||
-    showPayPal;
 
   return (
     <Box>
@@ -156,29 +137,13 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             subtotal={totals.subtotal}
             discount={totals.discount}
             deliveryFee={totals.deliveryFee}
-            platformFee={totals.platform_fee}
-            // taxes={totals.taxes}
-            // serviceCharge={totals.serviceCharge}
             payable_total={totals.payable_total}
             formatPrice={formatPriceWithOptionalLocal}
           />
         </CardContent>
       </Card>
 
-      <Box sx={{ mb: 2 }}>
-        {showPayPal ? (
-          <PayPalButtonContainer />
-        ) : (
-          <PaymentButton
-            processing={isProcessing}
-            addressLoading={addressLoading}
-            disabled={isButtonDisabled}
-            total={totals.payable_total}
-            formatPrice={formatPriceWithOptionalLocal}
-            onClick={handlePaymentAndOrder}
-          />
-        )}
-      </Box>
+      <PhotoOrPdfUpload handlePaymentAndOrder={handlePaymentAndOrder} onPaymentSuccess={onPaymentSuccess} onPaymentFailure={onPaymentFailure} />
 
       <Box sx={{ mt: { xs: 1.5, md: 2 }, textAlign: "center", px: { xs: 1, md: 0 } }}>
         <Typography
@@ -195,6 +160,10 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
         onContinueShopping={() => setShowSuccessModal(false)}
         onViewOrders={() => setShowSuccessModal(false)}
       />
+
+      <OrderFailedModal open={showFailureModal}
+        onContinueShopping={() => setShowSuccessModal(false)}
+        onViewOrders={() => setShowSuccessModal(false)} />
 
       <ProcessingPaymentDialog open={isFinalizingPayment} />
     </Box>

@@ -43,7 +43,6 @@ export default function CartPage() {
     const res = await ecommerceService.getCartGroupedByCargo(
       userId
     );
-    console.log("Result:", res);
     setGroupedCart(res.items);
   }, [userId]);
 

@@ -19,8 +19,11 @@ export enum UserProductStatus {
 @Entity('ecommerce_user_products_status')
 @Index(
   'uq_cart_user_product_measurement_status',
-  ['user_id', 'product_id', 'measurement_id', 'status'],
-  { unique: true },
+  ['user_id', 'product_id', 'measurement_id'],
+  {
+    unique: true,
+    where: `"status" = 'CART'`,
+  },
 )
 export class EcommerceUserProductStatus extends BaseTimestampEntity {
   @PrimaryGeneratedColumn('uuid')
