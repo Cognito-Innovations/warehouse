@@ -7,7 +7,7 @@ import {
   Min,
   IsBoolean,
   IsArray,
-  ArrayMinSize,
+  // ArrayMinSize,
 } from 'class-validator';
 
 export class CreateEcommerceProductDto {
@@ -31,10 +31,11 @@ export class CreateEcommerceProductDto {
   @IsNotEmpty()
   sub_category_id: string;
 
-  @IsArray()
-  @IsUUID('all', { each: true })
-  @ArrayMinSize(1)
-  country_ids: string[];
+  // TODO: Uncomment the country filtering when it's required
+  // @IsArray()
+  // @IsUUID('all', { each: true })
+  // @ArrayMinSize(1)
+  // country_ids: string[];
 
   @IsString()
   image_url: string;
@@ -58,7 +59,12 @@ export class CreateEcommerceProductDto {
   @IsBoolean()
   is_active: boolean;
 
+  @IsNotEmpty()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  measurement_ids: string[];
+
   @IsUUID()
   @IsNotEmpty()
-  measurement_id: string;
+  cargo_option_id: string;
 }

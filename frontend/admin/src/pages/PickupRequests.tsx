@@ -6,23 +6,17 @@ import { getPickupRequests } from '../services/api.services';
 import TopNavbar from '../components/Layout/TopNavbar';
 import StatusChip from '../components/common/StatusChip';
 import CommonTable from '../components/common/CommonTable';
-import { formatDateTime } from '../utils/formatDateTime';
-import type { ColumnDefinition } from '../types/table';
-import { pickupSummaryConfig } from '../utils/summaryConfig';
 import RequestSummary from '../components/common/RequestSummary';
-
-const statusOptions = [
-  { value: 'requested', label: 'Requested' },
-  { value: 'quoted', label: 'Quotation Confirmed' },
-  { value: 'accepted', label: 'Accepted' },
-  { value: 'picked', label: 'Picked' },
-  { value: 'cancelled', label: 'Cancelled' },
-];
+import { formatDateTime } from '../utils/formatDateTime';
+import { pickupSummaryConfig } from '../utils/summaryConfig';
+import { PICKUP_REQUEST_STATUS_OPTIONS } from '../utils/constants';
+import type { ColumnDefinition } from '../types/table';
+import type { PickupRequest } from '../types';
 
 //TODO: Code is very hard to read, please remove columns ->  header,  cell, width, its not the right approach.
 //TODO: Refer old git project for reference.
 const PickupRequests: React.FC = () => {
-  const [requests, setRequests] = useState([]);
+  const [requests, setRequests] = useState<PickupRequest[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string | string[] | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -52,7 +46,7 @@ const PickupRequests: React.FC = () => {
         })
       : requests;
 
-    return filteredRequests.map((req: any) => ({
+    return filteredRequests.map((req) => ({
       id: req.id!,
       date: formatDateTime(req.created_at),
       user: req.user.name,
@@ -64,19 +58,14 @@ const PickupRequests: React.FC = () => {
 
   const columns: ColumnDefinition<typeof mappedRows[0]>[] = [
     {
-      header: 'Request No.',
-      cell: (row) => <Typography variant="body2" fontWeight={500}>{row.id}</Typography>,
-      width: '25%',
-    },
-    {
       header: 'Date',
       cell: (row) => <Typography variant="body2">{(row.date)}</Typography>,
-      width: '20%',
+      width: '15%',
     },
     {
       header: 'Customer',
       cell: (row) => <Typography variant="body2">{row.user}</Typography>,
-      width: '25%',
+      width: '20%',
     },
     {
       header: 'Pickup Location',
@@ -94,23 +83,33 @@ const PickupRequests: React.FC = () => {
             {row.pickupLocation}
           </Typography>
       ),
-      width: '30%',
+      width: '25%',
     },
     {
       header: 'Supplier',
       cell: (row) => <Typography variant="body2">{row.supplier}</Typography>,
-      width: '20%',
+      width: '15%',
     },
     {
       header: 'Status',
       cell: (row) => <StatusChip status={row.status} />,
-      width: '20%',
+      width: '15%',
     },
   ];
   
   const handleViewDetails = (id: string | number) => {
     navigate(`/pickups/${encodeURIComponent(id as string)}`);
   };
+
+  const filters = {
+    statusOptions: PICKUP_REQUEST_STATUS_OPTIONS,
+    onStatusChange: setSelectedStatus,
+  };
+
+  const actions = {
+    onViewDetails: handleViewDetails,
+  };
+
 
   return (
     <Box>
@@ -128,11 +127,11 @@ const PickupRequests: React.FC = () => {
         rows={mappedRows}
         columns={columns}
         loading={loading}
-        statusOptions={statusOptions}
         noDataMessage="No pickup requests available"
-        onViewDetails={handleViewDetails}
         getIdentifier={(row) => row.id!}
         getRowStatus={(row) => row.status || 'REQUESTED'}
+        filters={filters}
+        actions={actions}
       />
     </Box>
   );

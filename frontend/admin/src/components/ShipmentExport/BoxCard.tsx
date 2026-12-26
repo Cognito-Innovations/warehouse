@@ -1,24 +1,18 @@
 import React from "react";
 import { Box, Card, CircularProgress, IconButton, Typography } from "@mui/material";
 import { Edit as EditIcon, DeleteOutline as DeleteIcon } from "@mui/icons-material";
+import type { BoxItem } from "../../types";
 
 interface BoxCardProps {
-  box: {
-    id: number;
-    label?: string;
-    length_cm: number;
-    breadth_cm: number;
-    height_cm: number;
-    volumetric_weight?: number;
-    mass_weight?: number;
-  };
+  box: BoxItem;
   index: number;
   total: number;
-  onEdit: (boxId: number, displayLabel: string) => void;
-  onDelete: (boxId: number) => void;
-  onSelect: (boxId: number) => void;
+  onEdit: (boxId: string, displayLabel: string) => void;
+  onDelete: (boxId: string) => void;
+  onSelect: () => void;
   selected: boolean;
   isDeleting?: boolean;
+  isDeparted: boolean;
 }
 
 const BoxCard: React.FC<BoxCardProps> = ({
@@ -30,6 +24,7 @@ const BoxCard: React.FC<BoxCardProps> = ({
   onSelect,
   selected,
   isDeleting,
+  isDeparted,
 }) => {
   const displayLabel =
     box.label || (total === 1 ? "Box 1" : `Box ${index + 1}`);
@@ -37,7 +32,7 @@ const BoxCard: React.FC<BoxCardProps> = ({
   return (
     <Card
       variant="outlined"
-      onClick={() => onSelect(box.id)}
+      onClick={onSelect}
       sx={{
         p: 2,
         mb: 2,
@@ -71,6 +66,7 @@ const BoxCard: React.FC<BoxCardProps> = ({
             size="small"
             sx={{ bgcolor: "#e0e7ff", color: "#4f46e5" }}
             onClick={() => onEdit(box.id, displayLabel)}
+            disabled={isDeparted}
           >
             <EditIcon fontSize="small" />
           </IconButton>
@@ -78,7 +74,7 @@ const BoxCard: React.FC<BoxCardProps> = ({
             size="small"
             sx={{ bgcolor: "#fee2e2", color: "#ef4444" }}
             onClick={() => onDelete(box.id)}
-            disabled={isDeleting}
+            disabled={isDeleting || isDeparted}
           >
             {isDeleting ? (
               <CircularProgress size={20} color="inherit" />

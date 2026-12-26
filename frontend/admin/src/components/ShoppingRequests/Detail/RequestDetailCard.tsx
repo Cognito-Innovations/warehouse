@@ -28,11 +28,12 @@ interface Request {
     phone?: string | null;
     alt_phone?: string | null;
   };
+  courier_country_code?: string;
   [key: string]: unknown;
 }
 
 interface RequestDetailCardProps {
-  request: Request;
+  request: Request | null;
   onStatusUpdated: () => void;
   products: Product[];
   selectedItemIds: Set<string>;
@@ -40,6 +41,8 @@ interface RequestDetailCardProps {
 
 const RequestDetailCard = ({ request, onStatusUpdated, products, selectedItemIds }: RequestDetailCardProps) => {
   const [activeAction, setActiveAction] = useState<string | null>(null);
+  
+  if (!request) return null;
 
   const normalizeStatus = (status: string) => {
     switch (status.toUpperCase()) {
@@ -54,6 +57,7 @@ const RequestDetailCard = ({ request, onStatusUpdated, products, selectedItemIds
   const statusStyles = getStatusColor(latestStatus);
 
   const handleStatusChange = async (newStatus: string, actionName: string) => {
+    if (activeAction) return;
     setActiveAction(actionName);
     try {
       await updateShoppingRequestStatus(request.id, newStatus);
@@ -163,6 +167,9 @@ const RequestDetailCard = ({ request, onStatusUpdated, products, selectedItemIds
           bgColor: statusStyles.bgColor,
         }}
         user={request.user ?? { name: "Unknown", email: "unknown@example.com" }}
+        showOriginTarget
+        origin={request.user?.address?.[0]?.country}
+        target={request.courier_country_code}
         actionButtons={renderActionButton()}
       />
     </>

@@ -20,7 +20,6 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import { Request as ExpressRequest } from 'express';
 
 import { PackagesService } from '../service/packages.service';
 import { CreatePackageDto } from '../dto/create-package.dto';
@@ -28,13 +27,7 @@ import { PackageResponseDto } from '../dto/package-response.dto';
 import { UpdatePackageDto } from '../dto/update-package.dto';
 import { FeatureType } from 'src/tracking-requests/tracking-request.entity';
 import { CreatePackageChargeDto } from '../dto/create-package-charge.dto';
-
-interface AuthenticatedRequest extends ExpressRequest {
-  user: {
-    id: string;
-    email?: string;
-  };
-}
+import type { AuthenticatedRequest } from 'src/shared/types/authenticated-request.type';
 
 @ApiTags('Packages')
 @Controller('packages')
@@ -84,12 +77,13 @@ export class PackagesController {
   })
   @ApiOkResponse({ type: [PackageResponseDto] })
   async findAll(
+    @Request() req: AuthenticatedRequest,
     @Query('search') search?: string,
   ): Promise<PackageResponseDto[]> {
     if (search) {
-      return this.packagesService.searchPackages(search);
+      return this.packagesService.searchPackages(search, req.user.id);
     }
-    return this.packagesService.getAllPackages();
+    return this.packagesService.getAllPackages(req.user.id);
   }
 
   @Get('debug/all')
@@ -146,20 +140,22 @@ export class PackagesController {
       type: 'object',
       properties: {
         status: { type: 'string', example: 'DELIVERED' },
-        updated_by: { type: 'string', example: 'admin-user-id' },
+        discard_comment: { type: 'string', example: 'Package damaged' },
       },
-      required: ['status', 'updated_by'],
+      required: ['status'],
     },
   })
   @ApiOkResponse({ type: PackageResponseDto })
   async updateStatus(
     @Param('id') id: string,
-    @Body() body: { status: string; updated_by: string },
+    @Body() body: { status: string; discard_comment?: string },
+    @Request() req: AuthenticatedRequest,
   ): Promise<PackageResponseDto> {
     return this.packagesService.updatePackageStatus(
       id,
       body.status,
-      body.updated_by,
+      req.user.id,
+      body.discard_comment,
     );
   }
 

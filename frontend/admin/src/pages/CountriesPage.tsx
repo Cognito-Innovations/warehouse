@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { CircularProgress, Box } from '@mui/material';
 import { toast } from 'sonner';
 
+import { getCountries, createCountry, updateCountry } from '../services/api.services';
 import PageHeader from '../components/shared/PageHeader';
 import CountriesList from '../components/settings/CountriesList';
 import AddEditCountryDialog from '../components/settings/AddEditCountryDialog';
-import { getCountries, createCountry, updateCountry } from '../services/api.services';
 import type { Country, CreateCountryPayload } from '../types';
 
 const CountriesPage: React.FC = () => {
@@ -25,7 +25,6 @@ const CountriesPage: React.FC = () => {
       const data = await getCountries();
       setCountries(data);
     } catch (err) {
-      console.error(err);
       toast.error('Failed to fetch countries');
     } finally {
       setLoading(false);
@@ -49,33 +48,39 @@ const CountriesPage: React.FC = () => {
   const handleSaveCountry = async (formData: CreateCountryPayload) => {
     setSaving(true);
     const action = editingCountry ? 'update' : 'add';
+
     try {
+      let savedCountry: Country;
+
       if (editingCountry) {
-        await updateCountry(editingCountry.id, {
-          name: formData.name, 
-          code: formData.code, 
-          phone_code: formData.phone_code, 
-          image: formData.image 
-        });
-        setCountries(
-          countries.map((c) =>
-            c.id === editingCountry.id
-              ? { ...c, ...formData }
-              : c
-          )
-        );
+        savedCountry = await updateCountry(editingCountry.id, formData);
       } else {
-        const newCountry = await createCountry(formData);
-        setCountries([newCountry, ...countries]);
+        savedCountry = await createCountry(formData);
       }
+
+      upsertCountry(savedCountry);
+
       toast.success(`Country "${formData.name}" ${action === 'add' ? 'added' : 'updated'} successfully!`);
       handleCloseDialog();
     } catch (err) {
-      console.error(err);
       toast.error(`Failed to ${action} country`);
     } finally {
       setSaving(false);
     }
+  };
+
+  const upsertCountry = (country: Country) => {
+    setCountries(prev => {
+      const exists = prev.some(c => c.id === country.id);
+
+      if (exists) {
+        return prev.map(c =>
+          c.id === country.id ? { ...c, ...country } : c
+        );
+      }
+
+      return [country, ...prev];
+    });
   };
 
   return (

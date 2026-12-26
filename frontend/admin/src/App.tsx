@@ -20,9 +20,9 @@ import Login from './pages/Login';
 
 import Sidebar from './components/Sidebar/Sidebar';
 import ProtectedRoute from './components/ProtectedRoute';
-import { useAuth } from './contexts/AuthContext';
+import { useAuth } from './hooks/useAuth';
 
-import { menuItems, type MenuItem, type UserRole } from "./data/menuItems";
+import { menuItems } from "./data/menuItems";
 
 import themeConfig from './utils/themeConfig';
 import PreArrivals from './pages/PreArrivals';
@@ -39,27 +39,14 @@ import Products from './pages/Products';
 import Orders from './pages/Orders';
 import ShipmentDetail from './pages/ShipmentDetail';
 import CreateShipment from './pages/CreateShipment';
+import UsersPage from './pages/UsersPage';
+import { getVisibleMenuItems } from './utils/menu.utils';
 
 function App() {
   const { user } = useAuth()
   const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
 
-  const visibleMenuItems = menuItems
-    .map(item => {
-      const newItem: MenuItem = { ...item };
-
-      if (item.subMenu) {
-        newItem.subMenu = item.subMenu.filter(subItem =>
-          !subItem.roles || subItem.roles.includes(user?.role as UserRole)
-        );
-      }
-      return newItem;
-    })
-    .filter(item => {
-      const isParentVisible = !item.roles || item.roles.includes(user?.role as UserRole);
-      const hasVisibleChildren = item.subMenu && item.subMenu.length > 0;
-      return isParentVisible || hasVisibleChildren;
-    });
+  const visibleMenuItems = getVisibleMenuItems(menuItems, user?.role);
 
   return (
     <ThemeProvider theme={themeConfig}>
@@ -91,15 +78,17 @@ function App() {
                   <Route path="/packages" element={<Packages />} />
                   <Route path="/packages/all" element={<Packages />} />
                   <Route path="/packages/:id" element={<PackageDetail />} />
-                  {/* TODO: Move this prearrivals to a separate page */}
                   <Route path="/packages/pre-arrivals" element={<PreArrivals />} />
+
                   <Route path="/shipments" element={<Shipments />} />
                   <Route path="/shipments/:shipment_no" element={<ShipmentDetail />} />
                   <Route path="/shipments/create" element={<CreateShipment />} />
                   <Route path="/shipments/export" element={<ShipmentExport />} />
                   <Route path="/shipment/export/:id" element={<ViewShipmentExportPage />} />
+
                   <Route path="/requests" element={<ShoppingRequests />} />
                   <Route path="/requests/:id" element={<ShoppingRequestDetail />} />
+
                   <Route path="/pickups" element={<PickupRequests />} />
                   <Route path="/pickups/:id" element={<PickupRequestDetail />} />
 
@@ -115,6 +104,7 @@ function App() {
                   <Route path="/settings/countries" element={<CountriesPage />} />
                   <Route path="/settings/currencies" element={<CurrenciesPage />} />
                   <Route path="/settings/couriers" element={<CouriersPage />} />
+                  <Route path="/settings/users" element={<UsersPage />} />
                 </Routes>
               </Box>
             </ProtectedRoute>

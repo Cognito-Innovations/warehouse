@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography } from '@mui/material';
 
@@ -7,63 +7,72 @@ import TopNavbar from '../components/Layout/TopNavbar';
 import RequestSummary from '../components/common/RequestSummary';
 import StatusChip from '../components/common/StatusChip';
 import CommonTable from '../components/common/CommonTable';
-import type { ColumnDefinition } from '../types/table';
+import ShoppingRequestFilters from '../components/ShoppingRequests/ShoppingRequestFilters';
 import { shoppingSummaryConfig } from '../utils/summaryConfig';
+import { SHOPPING_REQUEST_STATUS_OPTIONS } from '../utils/constants';
+import type { ColumnDefinition, TablePaginationConfig } from '../types/table';
 
 const ShoppingRequests: React.FC = () => {
   const [requests, setRequests] = useState<any[]>([]); //TODO P0: Resolve these typescript errors
   const [selectedStatus, setSelectedStatus] = useState<string | string[] | null>(null);
+  const [originCountry, setOriginCountry] = useState<string | null>(null);
+  const [targetCountry, setTargetCountry] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(15);
+  const [total, setTotal] = useState(0);
   const navigate = useNavigate();
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const requests = await getAllShoppingRequests();
-      setRequests(requests);
-    } catch (error) {
-      console.error("Error fetching shopping requests:", error);
+      const response = await getAllShoppingRequests({
+        page: page + 1,
+        limit: rowsPerPage,
+        origin: originCountry ?? undefined,
+        target: targetCountry ?? undefined,
+        status: selectedStatus ?? undefined,
+      });
+
+      setRequests(response.data);
+      setTotal(response.total);
     } finally {
       setLoading(false);
     }
-  }
+  }, [page, rowsPerPage, originCountry, targetCountry, selectedStatus]);
 
   useEffect(() => {
     fetchRequests();
-  }, []);
-
-  const statusOptions = [
-    { value: 'REQUESTED', label: 'Requested' },
-    { value: 'PAID', label: 'Paid' },
-    { value: 'CANCELLED', label: 'Cancelled' },
-    { value: 'ORDER_PLACED', label: 'Order Placed' },
-  ];
+  }, [fetchRequests]);
+  
+  useEffect(() => {
+    setPage(0);
+  }, [originCountry, targetCountry, selectedStatus]);
 
   const mappedRows = useMemo(() => {
-    const filteredRequests = selectedStatus
-      ? requests.filter(req => {
-          const statusesToFilter = Array.isArray(selectedStatus) ? selectedStatus : [selectedStatus];
-          return statusesToFilter.includes(req.status);
-        })
-      : requests;
-
-    return filteredRequests.map((req: any) => {
+    return requests.map((req: any) => {
       const createdAt = new Date(Number(req.created_at) * 1000);
+
       return {
         orderNo: req.request_code,
         requestedAt: {
           date: createdAt.toLocaleDateString('en-GB'),
-          time: createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          time: createdAt.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
         },
         user: {
           name: req.user?.name || 'Unknown',
           suite_no: req.user?.suite_no || '',
+          originCountry: req.user?.address?.country_code,
         },
+        targetCountry: req.courier?.country?.code,
         status: req.status,
         noOfItems: req.items_count,
       };
     });
-  }, [requests, selectedStatus]);
+  }, [requests]);
 
    const columns: ColumnDefinition<typeof mappedRows[0]>[] = [
     {
@@ -107,6 +116,32 @@ const ShoppingRequests: React.FC = () => {
     navigate(`/requests/${encodeURIComponent(orderNo as string)}`);
   };
 
+  const pagination: TablePaginationConfig = {
+    mode: 'server',
+    page,
+    rowsPerPage,
+    totalCount: total,
+    onPageChange: setPage,
+    onRowsPerPageChange: setRowsPerPage,
+  }
+
+  const filters = {
+    statusOptions: SHOPPING_REQUEST_STATUS_OPTIONS,
+    onStatusChange: setSelectedStatus,
+    filtersComponent:(
+      <ShoppingRequestFilters
+        originCountry={originCountry}
+        targetCountry={targetCountry}
+        onOriginChange={setOriginCountry}
+        onTargetChange={setTargetCountry}
+      />
+    )
+  }
+
+  const actions = {
+    onViewDetails: handleViewDetails,
+  }
+
   return (
     <Box>
       <TopNavbar pageTitle="Shopping Request" pageSubtitle="All" />
@@ -123,11 +158,12 @@ const ShoppingRequests: React.FC = () => {
         rows={mappedRows}
         columns={columns}
         loading={loading}
-        statusOptions={statusOptions}
         noDataMessage="No shopping requests available"
-        onViewDetails={handleViewDetails}
         getIdentifier={(row) => row.orderNo}
         getRowStatus={(row) => row.status}
+        pagination={pagination}
+        filters={filters}
+        actions={actions}
       />
     </Box>
   );

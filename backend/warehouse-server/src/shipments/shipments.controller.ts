@@ -18,14 +18,7 @@ import { ShipmentResponseDto } from './dto/shipment-response.dto';
 import { ShipmentStatus } from './shipment.entity';
 import { UpdateShipmentDto } from './dto/update-shipment.dto';
 import { CreateShipmentInvoiceDto } from './dto/create-shipment-invoice.dto';
-
-interface AuthenticatedRequest extends Request {
-  user: {
-    id: string;
-    email?: string;
-    role?: string;
-  };
-}
+import type { AuthenticatedRequest } from 'src/shared/types/authenticated-request.type';
 
 @Controller('shipments')
 @UseGuards(JwtAuthGuard)
@@ -35,33 +28,38 @@ export class ShipmentsController {
   @Post()
   async create(
     @Body() createShipmentDto: CreateShipmentDto,
-    @Req() req: any,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ShipmentResponseDto> {
     const userId = req.user.id;
     return this.shipmentsService.createShipment(createShipmentDto, userId);
   }
 
   @Get()
-  async findAll() {
-    return this.shipmentsService.getAllShipments();
+  async findAll(@Req() req: AuthenticatedRequest) {
+    return this.shipmentsService.getAllShipments(req.user.id);
   }
 
   @Get('by-status')
-  async getByStatus(@Query('status') status?: string) {
+  async getByStatus(
+    @Req() req: AuthenticatedRequest,
+    @Query('status') status?: string,
+  ) {
     if (!status) {
       throw new BadRequestException('Status query parameter is required');
     }
-    return this.shipmentsService.getShipmentsByStatus(status);
+    return this.shipmentsService.getShipmentsByStatus(status, req.user.id);
   }
 
   @Get('/search')
   async searchShipment(
     @Query('shipmentNumber') shipmentNumber: string,
     @Query('status') status: ShipmentStatus,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ShipmentResponseDto> {
     return this.shipmentsService.findByShipmentNumberAndStatus(
       shipmentNumber,
       status,
+      req.user.id,
     );
   }
 
@@ -81,7 +79,7 @@ export class ShipmentsController {
     return this.shipmentsService.removePackageFromShipment(
       shipmentId,
       packageId,
-    )
+    );
   }
 
   @Get('detail/by-shipmentNo/:shipmentNo')
@@ -137,7 +135,7 @@ export class ShipmentsController {
     return this.shipmentsService.addShipmentDocument(
       id,
       body.data,
-      req.user.id
+      req.user.id,
     );
   }
 

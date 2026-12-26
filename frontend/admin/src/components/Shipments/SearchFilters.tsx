@@ -16,9 +16,10 @@ interface SearchFiltersProps {
   status: string;
   setStatus: (newStatus: string) => void;
   shipments: any[];
+  loading: boolean;
 }
 
-const SearchFilters: React.FC<SearchFiltersProps> = ({ status, setStatus, shipments }) => {
+const SearchFilters: React.FC<SearchFiltersProps> = ({ status, setStatus, shipments, loading }) => {
   // const navigate = useNavigate();
 
   const handleStatusChange = (newStatus: string) => {
@@ -58,8 +59,12 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({ status, setStatus, shipme
         </Box>
         
         <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>Status</InputLabel>
+          <InputLabel id="status-select-label">
+            Status
+          </InputLabel>
           <Select
+            labelId="status-select-label"
+            id="status-select"
             value={status}
             onChange={(e) => handleStatusChange(e.target.value as string)}
             label="Status"
@@ -101,7 +106,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({ status, setStatus, shipme
       </Box>
 
       <Box sx={{ display: 'flex', gap: 2 }}>
-        <ShipReportButton shipments={shipments} />
+        <ShipReportButton shipments={shipments} loading={loading}/>
 
         {/* TODO: Uncomment when functionality implemented */}
         {/* <Button

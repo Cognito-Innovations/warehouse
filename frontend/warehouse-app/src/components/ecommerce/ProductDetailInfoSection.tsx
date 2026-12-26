@@ -1,50 +1,65 @@
 "use client";
 
 import React from "react";
-import { Box, Paper, Typography, Button, Divider, Stack, Collapse } from "@mui/material";
+import { Box, Paper, Typography, Button, Divider, Stack, Collapse, Chip } from "@mui/material";
 import { Star, StarBorder, ExpandMore, ExpandLess } from "@mui/icons-material";
 
 import ProductCartActions from "./ProductCartActions";
 import ProductDetailTabs from "./ProductDetailTabs"; 
 import OfferCard from "./OfferCard";
 import { formatDiscountPercentage } from "@/lib/utils";
-import { calculateDiscountedPrice, formatPrice, parsePrice } from "@/utils/priceUtils";
+import { calculateDiscountedPrice, formatPrice } from "@/utils/priceUtils";
 import { ecommerceData } from "@/data/ecommerceData";
-import { ProductDetailInfoSectionProps } from "@/types/ecommerce";
+import { EcommerceProduct, CartItem } from "@/types/ecommerce";
+import { useCartStore } from "@/store/cartStore";
+
+interface ProductDetailInfoSectionProps {
+  product: EcommerceProduct;
+  detailsLoading?: boolean;
+}
 
 export default function ProductDetailInfoSection({
   product,
-  cart,
-  addToCart,
-  updateCartItem,
-  removeFromCart,
+  detailsLoading = false,
 }: ProductDetailInfoSectionProps) {
   const [offersExpanded, setOffersExpanded] = React.useState(false);
 
-  const parsedOriginal = parsePrice(product.price);
-  const currency = parsedOriginal.currency;
-  const rawPrice = parsedOriginal.raw;
+  const currency = product.price.currency;
+  const rawPrice = product.price.price;
   const discountPercentage = parseFloat(String(product.discount_percentage || "0"));
   const discountPriceRaw = calculateDiscountedPrice(rawPrice, discountPercentage);
   const formattedDiscountPrice = formatPrice(discountPriceRaw, currency);
-  const formattedOriginalPrice = parsedOriginal.formatted;
+  const formattedOriginalPrice = formatPrice(rawPrice, currency);
   const savingsAmount = rawPrice - discountPriceRaw;
   const formattedSavings = savingsAmount > 0 ? formatPrice(savingsAmount, currency) : '';
 
+  const formattedPrice = formatPrice(rawPrice, currency);
+
   const unitValue = parseFloat(String(product.unit_value || "0"));
-  const pricePerUnitRaw = unitValue > 0 ? discountPriceRaw / unitValue : discountPriceRaw;
+  const pricePerUnitRaw = unitValue > 0 ? rawPrice / unitValue : rawPrice;
   const formattedPricePerUnit = formatPrice(pricePerUnitRaw, currency);
-  const measurementLabel = product.measurement?.label || "";
+  const measurements = product.measurements ?? [];
+  const [selectedMeasurementId, setSelectedMeasurementId] = React.useState<string>("");
+
+  const { cart } = useCartStore();
+  const cartQuantity = cart?.find((item: CartItem) => item.product_id === product.id)?.quantity || 0;
+
+  React.useEffect(() => {
+    setSelectedMeasurementId(product.measurements?.[0]?.id ?? "");
+  }, [product.id, product.measurements]);
+
   const stockQuantity = product.stock_quantity;
   const isOutOfStock = stockQuantity === 0;
 
   const stockStatus = isOutOfStock ? "Out of Stock" : stockQuantity < 10 ? `Only ${stockQuantity} left!` : "In Stock";
   
+  const offerPrice = discountPercentage > 0 ? formattedDiscountPrice : formattedOriginalPrice;
+
   const offers = [
     {
-      title: "WOW! DEAL",
-      description: "Buy at ₹18"
-    }
+      title: discountPercentage > 0 ? "WOW! DEAL" : "BEST PRICE",
+      description: `Buy at ${offerPrice}`,
+    },
   ];
 
   return (
@@ -167,7 +182,7 @@ export default function ProductDetailInfoSection({
               mb: 1,
             }}
           >
-            {formattedDiscountPrice}
+            {discountPercentage > 0 ? formattedDiscountPrice : formattedOriginalPrice}
           </Typography>
           {discountPercentage > 0 && (
             <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
@@ -198,53 +213,36 @@ export default function ProductDetailInfoSection({
           )}
         </Box>
 
-        <ProductDetailTabs product={product} />
+        <ProductDetailTabs product={product} loading={detailsLoading} />
         
         <Divider sx={{ my: 3 }} />
 
-        {/* Selected Quantity */}
-        <Box sx={{ mb: 3 }}>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            fontWeight={600}
-            gutterBottom
-            sx={{ mb: 1.5 }}
-          >
-            Selected Quantity:
-          </Typography>
-          <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
-            <Button
-              variant="outlined"
-              sx={{
-                borderRadius: 2,
-                px: 3,
-                py: 1,
-                borderWidth: 1,
-                borderColor: "#e91e63",
-                color: "#e91e63",
-                fontWeight: 500,
-                fontSize: "0.9rem",
-                textTransform: "none",
-                bgcolor: "transparent",
-                "&:hover": {
-                  borderWidth: 1,
-                  borderColor: "#e91e63",
-                  bgcolor: "transparent",
-                },
-              }}
-            >
-              {product.unit_value} {measurementLabel}
-            </Button>
+        {/* Measurements Selection */}
+        {measurements.length > 0 && (
+          <Box sx={{ mb: 3 }}>
             <Typography
               variant="body2"
-              color="text.primary"
-              sx={{ fontWeight: 400 }}
+              color="text.secondary"
+              fontWeight={600}
+              gutterBottom
+              sx={{ mb: 1.5 }}
             >
-              ({formattedPricePerUnit}/{measurementLabel})
+              Select Measurement:
             </Typography>
-          </Stack>
-        </Box>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              {measurements.map((measurement) => (
+                <Chip
+                  key={measurement.id}
+                  label={` ${measurement.label}`}
+                  onClick={() => setSelectedMeasurementId(measurement.id)}
+                  color={selectedMeasurementId === measurement.id ? "primary" : "default"}
+                  variant={selectedMeasurementId === measurement.id ? "filled" : "outlined"}
+                  disabled={cartQuantity > 0 && selectedMeasurementId !== measurement.id}
+                />
+              ))}
+            </Stack>
+          </Box>
+        )}
 
         {/* Offers Section */}
         <Box sx={{ mb: 2 }}>
@@ -296,13 +294,11 @@ export default function ProductDetailInfoSection({
         </Box>
 
         <ProductCartActions
+          measurementId={selectedMeasurementId}
           product={product}
-          cart={cart}
           discountPriceRaw={discountPriceRaw}
           currency={currency}
-          addToCart={addToCart}
-          updateCartItem={updateCartItem}
-          removeFromCart={removeFromCart}
+          disableAddToCart={measurements.length > 0 && !selectedMeasurementId}
         />
       </Paper>
     </Box>

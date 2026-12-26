@@ -30,10 +30,11 @@ export class UpdateEcommerceProductDto {
   @IsOptional()
   sub_category_id?: string;
 
-  @IsArray()
-  @IsUUID('all', { each: true })
-  @IsOptional()
-  country_ids?: string[];
+  // TODO: Uncomment the country filtering when it's required
+  // @IsArray()
+  // @IsUUID('all', { each: true })
+  // @IsOptional()
+  // country_ids?: string[];
 
   @IsString()
   @IsOptional()
@@ -62,8 +63,13 @@ export class UpdateEcommerceProductDto {
   @IsBoolean()
   @IsOptional()
   is_active?: boolean;
+  
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  measurement_ids?: string[];
 
   @IsUUID()
   @IsOptional()
-  measurement_id?: string;
+  cargo_option_id?: string;
 }

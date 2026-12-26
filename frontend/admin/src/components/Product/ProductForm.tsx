@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Box, TextField, MenuItem, Stack, Button, CircularProgress, Chip } from "@mui/material";
 
-import { createProduct, getCategories, getCountries, getMeasurements, getSubCategories, updateEcommerceProduct } from "../../services/api.services";
+import { createProduct, getCargoOptions, getCategories,
+  // getCountries,
+  getMeasurements, getSubCategories, updateEcommerceProduct } from "../../services/api.services";
 import ImageUpload from "../common/ImageUpload";
 import { arraysEqual } from "../../utils/arrayEqual";
 import { statusOptions } from "../../utils/constants";
-import type { Country, ProductPayload } from "../../types";
+import type { CargoOption,
+  // Country,
+  ProductPayload } from "../../types";
 
 export interface Category { id: string; name: string; }
 interface SubCategoryItem { id: string; name: string; category: { id: string }; }
@@ -13,7 +17,7 @@ interface Measurement { id: string; label: string; }
 
 interface ProductFormProps {
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (savedProduct: any) => void;
   initialData?: ProductPayload;
 }
 
@@ -28,8 +32,9 @@ const defaultFormData: ProductPayload = {
   price: 0,
   discount_percentage: 0,
   unit_value: 0,
-  measurement_id: "",
-  country_ids: [],
+  measurement_ids: [],
+  // country_ids: [],
+  cargo_option_id: "",
   stock_quantity: 0,
   is_active: true,
 };
@@ -39,8 +44,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
   const [categories, setCategories] = useState<Category[]>([]);
   const [allSubCategories, setAllSubCategories] = useState<SubCategoryItem[]>([]);
   const [filteredSubCategories, setFilteredSubCategories] = useState<SubCategoryItem[]>([]);
-  const [countries, setCountries] = useState<Country[]>([]);
+  // const [countries, setCountries] = useState<Country[]>([]);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<CargoOption[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -48,17 +54,21 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
   const fetchDropdownData = async () => {
     try {
       setFetching(true);
-      const [catData, subCatData, countryData, measurementData] =
+      const [catData, subCatData,
+        // countryData,
+        measurementData, cargoOptionsData] =
         await Promise.all([
           getCategories(),
           getSubCategories(),
-          getCountries(),
+          // getCountries(),
           getMeasurements(),
+          getCargoOptions(),
         ]);
       setCategories(catData);
       setAllSubCategories(subCatData);
-      setCountries(countryData);
+      // setCountries(countryData);
       setMeasurements(measurementData);
+      setCargoOptions(cargoOptionsData);
     } catch (err) {
       console.error("Failed to fetch dropdown data:", err);
     } finally {
@@ -74,7 +84,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
     if (initialData) {
       const updatedInitialData = {
         ...initialData,
-        price: Number(initialData.price) || 0,
+        price: initialData.price,
         discount_percentage: Number(initialData.discount_percentage) || 0,
         unit_value: Number(initialData.unit_value) || 0,
         stock_quantity: Number(initialData.stock_quantity) || 0,
@@ -103,8 +113,12 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleCountryDelete = (countryId: string) => {
-    handleChange("country_ids", formData.country_ids.filter(id => id !== countryId));
+  // const handleCountryDelete = (countryId: string) => {
+  //   handleChange("country_ids", formData.country_ids.filter(id => id !== countryId));
+  // };
+
+  const handleMeasurementDelete = (measurementId: string) => {
+    handleChange("measurement_ids", formData.measurement_ids.filter(id => id !== measurementId));
   };
 
   const handleSubmit = async () => {
@@ -114,8 +128,12 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
       const hasChanged = Object.keys(defaultFormData).some((key) => {
         const k = key as keyof ProductPayload;
 
-        if (k === "country_ids") {
-          return !arraysEqual(initialData.country_ids || [], formData.country_ids);
+        // if (k === "country_ids") {
+        //   return !arraysEqual(initialData.country_ids || [], formData.country_ids);
+        // }
+
+        if (k === "measurement_ids") {
+          return !arraysEqual(initialData.measurement_ids || [], formData.measurement_ids);
         }
 
         if (k === "id") return false;
@@ -135,13 +153,14 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
 
     try {
       setLoading(true);
+      let response;
       if (initialData?.id) {
         const { id, ...updatePayload } = formData;
-        await updateEcommerceProduct(initialData.id, updatePayload);
+        response = await updateEcommerceProduct(initialData.id, updatePayload);
       } else {
-        await createProduct(payload);
+        response = await createProduct(payload);
       }
-      onSuccess?.();
+      onSuccess?.(response);
       onClose();
     } catch (err) {
       console.error("Failed to save product:", err);
@@ -158,10 +177,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
     formData.description &&
     formData.image_url &&
     formData.price > 0 &&
-    formData.discount_percentage > 0 &&
     formData.unit_value > 0 &&
-    formData.measurement_id &&
-    formData.country_ids.length > 0 &&
+    formData.measurement_ids.length > 0 &&
+    formData.cargo_option_id &&
+    // formData.country_ids.length > 0 &&
     formData.stock_quantity > 0;
 
   const loaderBox = (
@@ -170,7 +189,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
     </Box>
   );
 
-  const categoryRenderValue = (selected: string) => {
+  const categoryRenderValue = (selected: unknown) => {
+    const selectedId = selected as string;
     if (fetching) {
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', height: '24px', pl: 1 }}>
@@ -178,10 +198,11 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
         </Box>
       );
     }
-    return categories.find(c => c.id === selected)?.name || '';
+    return categories.find(c => c.id === selectedId)?.name || '';
   };
 
-  const subCategoryRenderValue = (selected: string) => {
+  const subCategoryRenderValue = (selected: unknown) => {
+    const selectedId = selected as string;
     if (fetching || !formData.category_id) {
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', height: '24px', pl: 1 }}>
@@ -189,18 +210,51 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
         </Box>
       );
     }
-    return filteredSubCategories.find(s => s.id === selected)?.name || '';
+    return filteredSubCategories.find(s => s.id === selectedId)?.name || '';
   };
 
-  const measurementRenderValue = (selected: string) => {
-    if (fetching) {
+  const measurementRenderValue = (selected: unknown) => {
+    const selectedIds = selected as string[];
+    if (fetching && selectedIds.length > 0) {
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', height: '24px', pl: 1 }}>
           <CircularProgress size={20} />
         </Box>
       );
     }
-    return measurements.find(m => m.id === selected)?.label || '';
+    return (
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+        {selectedIds.map((value) => {
+          const measurementLabel = measurements.find(m => m.id === value)?.label || value;
+          return (
+            <Chip
+              key={value}
+              label={measurementLabel}
+              onMouseDown={(e) => e.stopPropagation()}
+              onDelete={(e) => {
+                e.stopPropagation();
+                handleMeasurementDelete(value);
+              }}
+              size="small"
+              color="primary"
+              variant="outlined"
+            />
+          );
+        })}
+      </Box>
+    );
+  };
+
+  const cargoOptionsRenderValue = (selected: unknown) => {
+    const selectedId = selected as string;
+    if (fetching || !formData.cargo_option_id) {
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center', height: '24px', pl: 1 }}>
+          <CircularProgress size={20} />
+        </Box>
+      );
+    }
+    return cargoOptions.find(cargoOption => cargoOption.id === selectedId)?.label || '';
   };
 
   return (
@@ -297,8 +351,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
             handleChange("discount_percentage", isNaN(numValue) ? 0 : numValue);
           }}
           fullWidth
-          required
           type="number"
+          helperText="Optional (0 means no discount)"
         />
       </Box>
 
@@ -317,12 +371,13 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
         <TextField
           label="Unit Type"
           select
-          value={formData.measurement_id}
-          onChange={(e) => handleChange("measurement_id", e.target.value)}
+          value={formData.measurement_ids}
+          onChange={(e) => handleChange("measurement_ids", e.target.value)}
           fullWidth
           required
           disabled={fetching}
           SelectProps={{
+            multiple: true,
             renderValue: measurementRenderValue,
           }}
         >
@@ -333,7 +388,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
       </Box>
 
       <Box sx={{ display: 'flex', gap: 2.5, mb: 2.5, flexDirection: { xs: 'column', sm: 'row' } }}>
-        <TextField
+        {/* TODO: Uncomment the country selection when it's required */}
+        {/* <TextField
           label="Countries"
           select
           value={formData.country_ids}
@@ -382,6 +438,23 @@ const ProductForm: React.FC<ProductFormProps> = ({ onClose, onSuccess, initialDa
             <MenuItem key={c.id} value={c.id}>
               {c.name}
             </MenuItem>
+          ))}
+        </TextField> */}
+
+        <TextField
+          label="Cargo Type"
+          select
+          value={formData.cargo_option_id}
+          onChange={(e) => handleChange("cargo_option_id", e.target.value)}
+          required
+          fullWidth
+          disabled={fetching}
+          SelectProps={{
+            renderValue: cargoOptionsRenderValue
+          }}
+        >
+          {fetching ? loaderBox : cargoOptions.map((cargoOption) => (
+            <MenuItem key={cargoOption.id} value={cargoOption.id}>{cargoOption.label}</MenuItem>
           ))}
         </TextField>
         

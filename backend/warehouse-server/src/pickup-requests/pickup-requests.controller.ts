@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -20,6 +21,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PickupRequestsService } from './pickup-requests.service';
 import { CreatePickupRequestDto } from './dto/create-pickup-request.dto';
 import { PickupRequestResponseDto } from './dto/pickup-request-response.dto';
+import type { AuthenticatedRequest } from 'src/shared/types/authenticated-request.type';
 
 @ApiTags('Pickup Requests')
 @Controller('pickup-requests')
@@ -74,8 +76,10 @@ export class PickupRequestsController {
     description: 'List of all pickup requests',
     type: [PickupRequestResponseDto],
   })
-  async findAll(): Promise<PickupRequestResponseDto[]> {
-    return this.pickupRequestsService.getAllPickupRequests();
+  async findAll(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<PickupRequestResponseDto[]> {
+    return this.pickupRequestsService.getAllPickupRequests(req.user.id);
   }
 
   @Get(':userId')

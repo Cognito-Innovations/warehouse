@@ -10,22 +10,23 @@ import AddActionButton from "../components/common/AddActionButton";
 import Modal from "../components/common/Modal";
 import CategoryForm from "../components/Category/CategoryForm";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+import { FALLBACK_IMAGE } from "../utils/constants";
 import type { ColumnDefinition } from "../types/table";
-import type { CategoryPayload, Country } from "../types";
+import type { CategoryPayload, CategoryRow,
+  // Country
+} from "../types";
 
-interface CategoryRow {
-  id: string;
-  name: string;
-  slug: string;
-  discount_percentage: number,
-  countries: Country[],
-  cargo_type_label: string;
-  cargo_option_id: string;
-  products: number;
-  image_url: string;
-  description: string;
-  status: string;
-}
+const mapCategoryToRow = (item: any): CategoryRow => ({
+  id: item.id,
+  name: item.name,
+  slug: item.slug,
+  discount_percentage: item.discount_percentage,
+  // countries: item.countries || [],
+  products: item.products_count ?? 0,
+  image_url: item.image_url || "",
+  description: item.description || "",
+  status: item.is_active ? "Active" : "Inactive",
+});
 
 const Category: React.FC = () => {
   const [categories, setCategories] = useState<CategoryRow[]>([]);
@@ -40,19 +41,7 @@ const Category: React.FC = () => {
     try {
       setLoading(true);
       const response = await getCategories();
-      const mappedData: CategoryRow[] = response.map((item: any) => ({
-        id: item.id,
-        name: item.name,
-        slug: item.slug,
-        discount_percentage: parseFloat(item.discount_percentage),
-        countries: item.countries || [],
-        products: item.products_count ?? 0,
-        image_url: item.image_url || "",
-        description: item.description || "",
-        status: item.is_active ? "Active" : "Inactive",
-        cargo_option_id: item.cargo_option?.id,
-        cargo_type_label: item.cargo_option?.label,
-      }));
+      const mappedData: CategoryRow[] = response.map(mapCategoryToRow);
       setCategories(mappedData);
     } catch (error) {
       console.error("Error fetching categories:", error);
@@ -74,10 +63,9 @@ const Category: React.FC = () => {
       name: category.name,
       slug: category.slug,
       discount_percentage: category.discount_percentage,
-      country_ids: category.countries.map((country: Country) => country.id),
+      // country_ids: category.countries.map((country: Country) => country.id),
       is_active: category.status === "Active",
       image_url: category.image_url || "",
-      cargo_option_id: category.cargo_option_id,
       description: category.description || "",
     };
     
@@ -105,16 +93,32 @@ const Category: React.FC = () => {
       }
     };
 
+  const handleCategorySuccess = (savedItem: any) => {
+    const mappedItem = mapCategoryToRow(savedItem);
+
+    setCategories((prev) => {
+      const exists = prev.some((item) => item.id === mappedItem.id);
+
+      if (exists) {
+        return prev.map((item) =>
+          item.id === mappedItem.id ? mappedItem : item
+        );
+      }
+
+      return [...prev, mappedItem];
+    });
+  };
+
   const columns: ColumnDefinition<CategoryRow>[] = [
     {
       header: "Image URL",
       cell: (row) =><img
-        src={row.image_url || "https://placehold.co/100x100?text=No+Image"}
+        src={row.image_url || FALLBACK_IMAGE}
         alt={row.name}
         width={100}
         height={100}
         style={{ objectFit: "cover" }}
-        onError={(e) => (e.currentTarget.src = "https://placehold.co/100x100?text=No+Image")}
+        onError={(e) => (e.currentTarget.src = FALLBACK_IMAGE)}
     />,
       width: "15%",
     },
@@ -123,19 +127,18 @@ const Category: React.FC = () => {
       cell: (row) => <Typography variant="body2">{row.name}</Typography>,
       width: "25%",
     },
-    {
-      header: "Description",
-      cell: (row) => (
-        <Typography variant="body2">
-          {row?.description
-            ? row.description.length > 100
-              ? `${row.description.slice(0, 100)}...`
-              : row.description
-            : "N/A"}
-        </Typography>
-      ),      
-      width: "15%",
-    },
+    // TODO: Uncomment the country selection when it's required
+    // {
+    //   header: "Countries",
+    //   cell: (row) => (
+    //     <Typography variant="body2">
+    //       {row.countries && row.countries.length > 0
+    //         ? row.countries.map((country) => country.name).join(", ")
+    //         : "N/A"}
+    //     </Typography>
+    //   ),
+    //   width: "20%",
+    // },
     {
       header: "Slug",
       cell: (row) => <Typography variant="body2">{row.slug}</Typography>,
@@ -147,17 +150,17 @@ const Category: React.FC = () => {
       width: "15%",
     },
     {
-      header: "Cargo Type",
-      cell: (row) => <Typography variant="body2">{row.cargo_type_label}</Typography>,
-      width: "15%",
-    },
-    {
       header: "Status",
       cell: (row) => <StatusChip status={row.status} />,
       width: "15%",
     },
   ];
-    
+
+  const actions = {
+    onEdit: handleEditCategory,
+    onDelete: handleDeleteClick,
+  };
+
   return (
     <Box>
       <TopNavbar pageTitle="Categories" />
@@ -182,7 +185,7 @@ const Category: React.FC = () => {
                 setModalOpen(false);
                 setEditingCategory(undefined);
               }}
-              onSuccess={fetchCategories}
+              onSuccess={handleCategorySuccess}
               initialData={editingCategory}
             />
         </Modal>
@@ -194,8 +197,7 @@ const Category: React.FC = () => {
         noDataMessage="No categories available"
         getIdentifier={(row) => row.id}
         getRowStatus={(row) => row.status}
-        onEdit={handleEditCategory}
-        onDelete={handleDeleteClick}
+        actions={actions}
       />
 
       <ConfirmDialog

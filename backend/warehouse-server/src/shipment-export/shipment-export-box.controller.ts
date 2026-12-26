@@ -6,6 +6,8 @@ import {
   Param,
   Delete,
   Get,
+  Query,
+  Req,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,10 +16,12 @@ import {
   ApiOkResponse,
   ApiBody,
   ApiResponse,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { ShipmentExportBoxesService } from './shipment-export-box.service';
 import { CreateBoxDto } from './dto/create-box.dto';
 import { ShipmentExportBox } from './shipment-export-box.entity';
+import type { AuthenticatedRequest } from 'src/shared/types/authenticated-request.type';
 
 @ApiTags('Shipment Export Boxes')
 @Controller('shipment-export-boxes')
@@ -87,11 +91,21 @@ export class ShipmentExportBoxesController {
     return this.boxesService.deleteBox(id);
   }
 
-  @Get(':boxId/shipments')
-  @ApiOperation({ summary: 'Get all shipments in a specific box' })
-  @ApiOkResponse({ description: 'List of shipments in the box.' })
-  async getShipmentsInBox(@Param('boxId') boxId: string) {
-    return this.boxesService.getShipmentsByBoxId(boxId);
+  @Get('shipments')
+  @ApiOperation({ summary: 'Get all shipments across multiple boxes' })
+  @ApiOkResponse({ description: 'List of shipments in the specified boxes.' })
+  @ApiQuery({
+    name: 'boxIds',
+    type: String,
+    example: '1,2,3',
+    description: 'Comma-separated box IDs',
+  })
+  async getShipmentsByMultipleBoxes(@Query('boxIds') boxIds: string) {
+    if (!boxIds) {
+      return [];
+    }
+    const idArray = boxIds.split(',').map((id) => id.trim());
+    return this.boxesService.getShipmentsByBoxIds(idArray);
   }
 
   @Post(':boxId/shipments')
@@ -101,8 +115,9 @@ export class ShipmentExportBoxesController {
   async addShipmentToBox(
     @Param('boxId') boxId: string,
     @Body('shipmentId') shipmentId: string,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.boxesService.addShipmentToBox(boxId, shipmentId);
+    return this.boxesService.addShipmentToBox(boxId, shipmentId, req.user.id);
   }
 
   @Delete(':boxId/shipments/:shipmentId')

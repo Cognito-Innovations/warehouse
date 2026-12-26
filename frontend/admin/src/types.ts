@@ -1,11 +1,21 @@
 import type { UserRole } from "./data/menuItems";
+import type { TRACKING_STATUS } from "./utils/trackingConfig";
 
 export interface UserData {
   id: string;
   email: string;
   name: string;
   image?: string;
-  role?: UserRole
+  role?: UserRole;
+  preference?: {
+    courier?: {
+      country?: {
+        id: string;
+        name: string;
+        code: string;
+      };
+    };
+  };
 }
 
 export interface User {
@@ -31,6 +41,7 @@ export interface Customer {
   suite_no: string;
   name: string;
   email: string;
+  role: string;
   phone_number: string;
   gender?: 'male' | 'female' | 'other' | null;
   dob?: string | null;
@@ -118,6 +129,9 @@ export interface Package {
 export interface PickupRequest {
   id?: string;
   user_id: string;
+  user: {
+    name: string;
+  }
   pickup_address: string;
   supplier_name: string;
   supplier_phone: string;
@@ -126,7 +140,8 @@ export interface PickupRequest {
   est_weight?: number;
   pkg_details: string;
   remarks?: string;
-  status?: string;
+  status: string;
+  created_at: number;
 }
 
 export interface Status {
@@ -154,17 +169,17 @@ export interface Country {
 
 export interface Currency {
   id: string;
+  name: string;
   currency_symbol: string;
   rate: number;
   currency_code: string;
-  country: Pick<Country, 'id' | 'name'>
 }
 
 export type CreateCountryPayload = Partial<Country>;
 export type UpdateCountryPayload = Partial<CreateCountryPayload>;
 
 export type CreateCurrencyPayload = {
-  country: string;
+  name: string;
   currency_symbol: string;
   currency_code: string;
   rate: number;
@@ -181,6 +196,7 @@ export interface PackageItem {
 
 export interface PackageData {
   id: string;
+  package_id: string;
   user?: {
     name: string;
     suite_no?: string;
@@ -195,10 +211,10 @@ export interface CategoryPayload {
   name: string;
   slug: string;
   discount_percentage: number,
-  country_ids: string[],
+  // TODO: Uncomment the country selection when it's required
+  // country_ids: string[],
   is_active: boolean;
   image_url: string;
-  cargo_option_id: string;
   description: string;
 };
 
@@ -207,9 +223,10 @@ export interface SubCategoryPayload {
   category_id: string;
   name: string;
   slug: string;
-  image_url: string;
+  // image_url: string;
   discount_percentage: number,
-  country_ids: string[],
+  // TODO: Uncomment the country selection when it's required
+  // country_ids: string[],
   is_active: boolean;
 };
 
@@ -224,8 +241,10 @@ export interface ProductPayload {
   discount_percentage: number;
   image_url: string;
   unit_value: number;
-  measurement_id: string;
-  country_ids: string[],
+  measurement_ids: string[];
+  // TODO: Uncomment the country selection when it's required
+  // country_ids: string[],
+  cargo_option_id: string;
   stock_quantity: number;
   is_active: boolean;
 };
@@ -233,4 +252,186 @@ export interface ProductPayload {
 export interface CargoOption {
   id: string;
   label: string;
+}
+
+export interface DashboardMetrics {
+  customers: number;
+  activePackages: number;
+  actionRequiredPackages: number;
+  shipRequestShipments: number;
+  paymentPendingShipments: number;
+  paymentApprovalShipments: number;
+  readyToShipShipments: number;
+  shippedShipments: number;
+  pickupRequested: number;
+  shoppingRequested: number;
+  quotationConfirm: number;
+  assistPaymentApproval: number;
+}
+
+export interface ProductRow {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  image_url: string;
+  category: string;
+  category_id: string;
+  sub_category: string;
+  sub_category_id: string;
+  price: {
+    price: number;
+    currency: string;
+  };
+  discount_percentage: number;
+  unit: string;
+  unit_value: number;
+  measurement_ids: string[];
+  stock_quantity: number;
+  // countries: Country[];
+  cargo_type_label: string;
+  cargo_option_id: string;
+  status: string;
+}
+
+export interface SubCategoryRow {
+  id: string;
+  name: string;
+  slug: string;
+  discount_percentage: number,
+  // countries: Country[],
+  categoryName: string;
+  categoryId: string | null;
+  products: number;
+  status: string;
+}
+
+export interface CategoryRow {
+  id: string;
+  name: string;
+  slug: string;
+  discount_percentage: number,
+  // countries: Country[],
+  products: number;
+  image_url: string;
+  description: string;
+  status: string;
+}
+
+export interface OrderRow {
+  id: string;
+  order_number: string;
+  user_name: string;
+  cashfree_payment_id: string;
+  items_count: string;
+  total_amount: string;
+  payment_mode: string;
+  created_at: string;
+  status: string;
+  payment_status: string;
+}
+
+export interface ShoppingRequestFiltersProps {
+  originCountry: string | null;
+  targetCountry: string | null;
+  onOriginChange: (value: string | null) => void;
+  onTargetChange: (value: string | null) => void;
+}
+
+export interface ShoppingRequestProduct {
+  id: string;
+  name?: string;
+  quantity: number;
+  unit_price?: number | null;
+  currency?: string;
+  available?: boolean;
+  [key: string]: unknown;
+}
+
+export interface StatusCard {
+  title: string;
+  value: number;
+  color: string;
+  bgColor: string;
+  icon: string;
+  status: string;
+}
+
+export interface ItemDetail {
+  name: string;
+  quantity: number;
+  unit_price: string;
+  total_price: string;
+}
+
+export interface BoxItem {
+  id: string;
+  label: string;
+  length_cm: number;
+  breadth_cm: number;
+  height_cm: number;
+  volumetric_weight?: number;
+  mass_weight?: number;
+}
+
+export interface BoxFormValues {
+  label: string;
+  length: string;
+  breadth: string;
+  height: string;
+  volumetricWeight: string;
+  massWeight: string;
+}
+
+export interface Shipment {
+  id: string;
+  tracking_no: string;
+  shipment_no: string;
+  courier: string;
+  customer: string;
+  customerCode: string;
+  updated_at: string;
+  time: string;
+  user: {
+    name: string;
+  }
+}
+
+export type TrackingStatusValue = (typeof TRACKING_STATUS)[keyof typeof TRACKING_STATUS];
+
+export interface PickupActionConfig {
+  label: string;
+  color: 'primary' | 'danger';
+  statusToUpdate?: TrackingStatusValue;
+  requiresModal?: boolean;
+}
+
+export interface PickupUser {
+  id: string;
+  name: string;
+  email?: string;
+  phone_number?: string;
+  suite_no?: string;
+}
+
+export interface TrackingRequest {
+  id: string;
+  status: string;
+  created_at: string;
+}
+
+export interface PickupRequestData {
+  id: string;
+  status: string;
+  pickup_address: string;
+  supplier_name: string;
+  supplier_phone_number: string;
+  pcs_box: number;
+  est_weight: string;
+  pkg_details: string;
+  price?: string;
+  total_mvr?: string;
+  remarks?: string;
+  user: PickupUser;
+  tracking_requests?: TrackingRequest[];
 }

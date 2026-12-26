@@ -14,6 +14,7 @@ interface CommonTableBodyProps<T> {
   getIdentifier: (row: T) => string | number;
   getRowStatus: (row: T) => string;
   hasActions?: boolean;
+  actionsWidth?: string;
 }
 
 const CommonTableBody = <T,>({
@@ -27,6 +28,7 @@ const CommonTableBody = <T,>({
   getIdentifier,
   getRowStatus,
   hasActions,
+  actionsWidth = '150px',
 }: CommonTableBodyProps<T>) => {
   const hasEditDelete = Boolean(onEdit || onDelete);
 
@@ -58,7 +60,7 @@ const CommonTableBody = <T,>({
                 sx={{
                   py: 1.5,
                   px: 2,
-                  width: '150px'
+                  width: actionsWidth
                 }}
               >    
                  <Stack direction="row" spacing={1} justifyContent="flex-end">
@@ -80,6 +82,7 @@ const CommonTableBody = <T,>({
                         <IconButton
                           size="small"
                           onClick={() => onDelete(rowId)}
+                          aria-label="delete"
                           sx={{
                             color: '#6b7280',
                             '&:hover': { color: '#dc2626', backgroundColor: 'transparent' },
@@ -122,6 +125,7 @@ const CommonTableBody = <T,>({
                   ) : (
                     onViewDetails && (
                       <IconButton
+                        aria-label="view-details"
                         size="small"
                         sx={{
                           color: '#6b7280',
