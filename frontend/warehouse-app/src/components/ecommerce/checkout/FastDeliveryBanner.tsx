@@ -21,10 +21,10 @@ export const FastDeliveryBanner: React.FC = () => {
           </Avatar>
           <Box>
             <Typography variant="h5" fontWeight={600} gutterBottom>
-              Fast Delivery
+              Delivery
             </Typography>
             <Typography variant="body2" sx={{ opacity: 0.9 }}>
-              Get it delivered in 2-3 days*
+              Get it delivered in days*
             </Typography>
           </Box>
         </Stack>

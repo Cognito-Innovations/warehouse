@@ -50,14 +50,16 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   const [isFinalizingPayment, setIsFinalizingPayment] = useState(false);
 
   const formatPriceWithOptionalLocal = useCallback((amount: number) => {
-    const usdAmount = convertToUSD(amount, currencyCode, currencyRate);
-    const usdText = `$${usdAmount.toFixed(2)}`;
-
-    if (currencyCode === DEFAULT_CURRENCY_INFO.code) {
-      return usdText;
+    try{
+      const usdAmount = convertToUSD(amount, currencyCode, currencyRate);
+      const usdText = `$${usdAmount.toFixed(2)}`;
+      if (currencyCode === DEFAULT_CURRENCY_INFO.code) {
+        return usdText;
+      }
+      return `${usdText} (${formatLocalPrice(amount)})`;
+    } catch(err){
+      return amount
     }
-
-    return `${usdText} (${formatLocalPrice(amount)})`;
   }, [currencyCode, currencyRate]);
 
   const { isProcessing, initiateOrder } = useOrderPayment();

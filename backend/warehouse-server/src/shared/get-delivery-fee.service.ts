@@ -90,35 +90,43 @@ export class DeliveryFeeService {
     countryCode?: string,
     currencyCode?: string,
   ): Promise<DeliveryOption[]> {
-    const normalizedCountry = this.normalizeCountryCode(countryCode);
-    const cacheKey = this.buildCacheKey(normalizedCountry, weight);
+    return Promise.resolve([
+      {
+        delivery_platform: 'Standard Free Delivery',
+        total_amount: 0,
+        estimated_time: '15-18 days',
+      },
+    ]);
+    // TODO: Uncomment then estimation delivery is needed
+    // const normalizedCountry = this.normalizeCountryCode(countryCode);
+    // const cacheKey = this.buildCacheKey(normalizedCountry, weight);
 
-    const convertAmount = (amount: number) =>
-      this.convertCurrency(amount, currencyCode);
+    // const convertAmount = (amount: number) =>
+    //   this.convertCurrency(amount, currencyCode);
 
-    try {
-      const options = await this.fetchFromExternalApi(
-        normalizedCountry,
-        weight,
-      );
+    // try {
+    //   const options = await this.fetchFromExternalApi(
+    //     normalizedCountry,
+    //     weight,
+    //   );
 
-      //TODO: Don't expiry the cache, by cross verify the senario
-      await this.cacheService.create(cacheKey, options, 60 * 60 * 48);
+    //   //TODO: Don't expiry the cache, by cross verify the senario
+    //   await this.cacheService.create(cacheKey, options, 60 * 60 * 48);
 
-      return Promise.all(
-        options.map(async (opt) => ({
-          ...opt,
-          total_amount: await convertAmount(opt.total_amount),
-        })),
-      );
-    } catch (error) {
-      this.logger.error('Failed to fetch delivery options', error);
-      return this.getFallbackOptions(
-        cacheKey,
-        normalizedCountry,
-        convertAmount,
-      );
-    }
+    //   return Promise.all(
+    //     options.map(async (opt) => ({
+    //       ...opt,
+    //       total_amount: await convertAmount(opt.total_amount),
+    //     })),
+    //   );
+    // } catch (error) {
+    //   this.logger.error('Failed to fetch delivery options', error);
+    //   return this.getFallbackOptions(
+    //     cacheKey,
+    //     normalizedCountry,
+    //     convertAmount,
+    //   );
+    // }
   }
 
   private normalizeCountryCode(countryCode?: string): string {

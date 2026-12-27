@@ -27,9 +27,9 @@ export const DeliveryInfoCard: React.FC = () => {
               <DeliveryDining sx={{ fontSize: 20 }} />
             </ListItemIcon>
             <ListItemText 
-              primary="Lightning Fast Delivery" 
+              primary="Smooth Delivery" 
               primaryTypographyProps={{ fontWeight: 500, color: "text.primary" }}
-              secondary="Typically within 2-3 days" 
+              secondary="Typically within few days*" 
               secondaryTypographyProps={{ color: "text.secondary" }}
             />
           </ListItem>

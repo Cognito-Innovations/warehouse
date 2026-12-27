@@ -22,6 +22,7 @@ import { CartService } from './ecommerce-cart.service';
 import { EcommerceUserDeliverySelection } from '../entities/ecommerce_user_delivery_selections.entity';
 import { PayPalCaptureResource } from 'src/types/paypal-webhook.types';
 import { isSupportedImage, isSupportedPdf } from '../utils/image_pdf.utils';
+import { CloudinaryService } from 'src/shared/cloudinary.service';
 
 export interface OrderWithDetails extends EcommercePayment {
   total_amount: number;
@@ -51,6 +52,7 @@ export class OrderService {
     private readonly paymentService: PaymentService,
     private readonly cartService: CartService,
     @InjectDataSource() private dataSource: DataSource,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   private roundCurrency(value: number): number {
@@ -455,7 +457,7 @@ export class OrderService {
 
   processOrderByFile = async (
     orderId: string,
-    file: unknown,
+    file: Express.Multer.File,
   ): Promise<{ orderId: string }> => {
     const isImage = isSupportedImage(file) && file.size === file.buffer.length;
     const isPdf = isSupportedPdf(file);
@@ -466,7 +468,13 @@ export class OrderService {
       );
     }
 
-    await this.processOrderPayment(orderId);
+    const uploadedFile = await this.cloudinaryService.uploadFile(
+      file,
+      'orders',
+    );
+
+    const payment_file_url = uploadedFile.secure_url;
+    await this.processOrderPayment(orderId, payment_file_url);
 
     return {
       orderId,
@@ -538,15 +546,18 @@ export class OrderService {
       };
 
       this.paymentService.applyPayPalToOrder(payment, captureData);
-
-      return this.finalizeSuccessfulPayment(payment);
+      const payment_file_url = '';
+      return this.finalizeSuccessfulPayment(payment, payment_file_url);
     } catch (error) {
       console.error('Webhook processing failed:', error);
       throw error;
     }
   }
 
-  async processOrderPayment(orderId: string): Promise<EcommercePayment> {
+  async processOrderPayment(
+    orderId: string,
+    payment_file_url: string,
+  ): Promise<EcommercePayment> {
     try {
       const payment = (await this.findOne(orderId)) as EcommercePayment;
 
@@ -563,7 +574,7 @@ export class OrderService {
       // await this.paymentService.capturePayPalPayment(payment);
       // this.paymentService.applyPayPalToOrder(payment, captureData);
 
-      return this.finalizeSuccessfulPayment(payment);
+      return this.finalizeSuccessfulPayment(payment, payment_file_url);
     } catch (error) {
       console.error('Processing order payment failed:', error);
       throw error;
@@ -572,6 +583,7 @@ export class OrderService {
 
   private async finalizeSuccessfulPayment(
     payment: EcommercePayment,
+    payment_file_url: string,
   ): Promise<EcommercePayment> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -605,7 +617,6 @@ export class OrderService {
       }
 
       await this.decreaseProductStock(lockedPayment, queryRunner.manager);
-
       const userItemIds = lockedPayment.items.map((item) => item.user_item_id);
 
       await queryRunner.manager.update(
@@ -616,9 +627,9 @@ export class OrderService {
         },
         {
           status: UserProductStatus.ORDERED,
+          payment_file_url,
         },
       );
-
       lockedPayment.status = Status.PAID;
       await queryRunner.manager.save(lockedPayment);
 

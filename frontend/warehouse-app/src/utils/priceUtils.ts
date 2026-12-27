@@ -139,11 +139,16 @@ export function convertToUSD(
   currencyCode: string,
   currencyRate: number,
 ): number {
+  try{
   if (!currencyRate) {
-    if (currencyCode === INR_CURRENCY.code) {
-      return roundCurrency(amount / INR_CURRENCY.rate);
+      if (currencyCode === INR_CURRENCY.code) {
+        return roundCurrency(amount / INR_CURRENCY.rate);
+      }
+      return roundCurrency(amount);
     }
-    return roundCurrency(amount);
+    return roundCurrency(amount / currencyRate);
+  } catch(err){
+    return amount
   }
-  return roundCurrency(amount / currencyRate);
+ 
 }

@@ -53,6 +53,9 @@ export class EcommerceUserProductStatus extends BaseTimestampEntity {
   @Column()
   quantity: number;
 
+  @Column()
+  payment_file_url: string;
+
   @Column({
     type: 'enum',
     enum: UserProductStatus,
