@@ -106,6 +106,7 @@ export default function ProfileMobileMenu({ onNavigate }: ProfileMobileMenuProps
                     </ListItemButton>
                 </ListItem>
 
+                {/* TODO: Enable change country or location, when feature is critical
                 <ListItem disablePadding sx={{ mb: 2 }}>
                     <ListItemButton
                         onClick={() => onNavigate("country")}
@@ -128,9 +129,9 @@ export default function ProfileMobileMenu({ onNavigate }: ProfileMobileMenuProps
                         />
                         <ChevronRight color="action" />
                     </ListItemButton>
-                </ListItem>
+                </ListItem> */}
 
-                <ListItem disablePadding>
+                {/* <ListItem disablePadding>
                     <ListItemButton
                         onClick={() => onNavigate("currency")}
                         sx={{
@@ -152,7 +153,7 @@ export default function ProfileMobileMenu({ onNavigate }: ProfileMobileMenuProps
                         />
                         <ChevronRight color="action" />
                     </ListItemButton>
-                </ListItem>
+                </ListItem> */}
             </List>
         </Box>
     );

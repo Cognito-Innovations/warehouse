@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { Box } from "@mui/material";
 
@@ -30,10 +29,10 @@ export default function EcommerceProductsGrid({
         gap: { xs: 1, sm: 2 },
       }}
     >
-      {products.map((product: EcommerceProduct) => {
+      {products.map((product: EcommerceProduct, index:number) => {
         return (
           <EcommerceProductCard
-            key={`${product.id}-product-grid`}
+            key={`${product.id}-product-grid-${index}`}
             product={product}
           />
         );

@@ -14,7 +14,10 @@ export class RegisterDto {
   id?: string;
 
   @IsEmail()
-  email: string;
+  email!: string;
+
+  @IsString()
+  currencyCode!: string;
 
   @IsOptional()
   @IsString()

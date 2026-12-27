@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { Add, Remove } from "@mui/icons-material";
 import { EcommerceProduct } from "../../types/ecommerce";
-import { useCart, useCartActions } from "../../store/ecommerceStore";
+import { useCart, useCartActions } from "../../store/ecommerceStore"; //TODO: Verify this import
 import { formatDiscountPercentage } from "@/lib/utils";
 
 interface ProductCardProps {

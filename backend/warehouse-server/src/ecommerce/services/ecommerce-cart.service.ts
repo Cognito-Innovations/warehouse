@@ -344,7 +344,11 @@ export class CartService {
     itemId: string,
   ): Promise<CartItemsResponse> {
     const cartItem = await this.cartRepository.findOne({
-      where: { product_id: itemId, user_id: userId, status: UserProductStatus.CART },
+      where: {
+        product_id: itemId,
+        user_id: userId,
+        status: UserProductStatus.CART,
+      },
     });
 
     if (cartItem && cartItem.quantity > 1) {
@@ -523,7 +527,7 @@ export class CartService {
 
       const weightPerUnit = this.deliveryFeeService.getWeightInKg(
         unitValue,
-        'kg', // TODO: product.measurement?.label ?? 
+        'kg', // TODO: product.measurement?.label ??
       );
       const itemWeight = weightPerUnit * allowedQuantity;
       totalWeight += itemWeight;
@@ -627,7 +631,7 @@ export class CartService {
 
       const weightPerUnit = this.deliveryFeeService.getWeightInKg(
         unitValue,
-         'kg', // TODO: product.measurement?.label ??
+        'kg', // TODO: product.measurement?.label ??
       );
 
       totalWeight += weightPerUnit * item.quantity;

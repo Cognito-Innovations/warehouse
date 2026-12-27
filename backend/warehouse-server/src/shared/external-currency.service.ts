@@ -7,15 +7,17 @@ import { CacheManagerService } from './cache-manager.service';
 import { Country } from '../Countries/country.entity';
 import {
   BASE_EXCHANGE_CURRENCY,
-  CACHE_KEY,
-  CACHE_TTL_SECONDS,
-  CURRENCY_SYMBOL_MAP,
+  countryCurrencyMap,
+  // CACHE_KEY,
+  // CACHE_TTL_SECONDS,
+  CURRENCY_CONFIG,
+  // CURRENCY_SYMBOL_MAP,
   DEFAULT_CURRENCY,
   EXCHANGE_RATE_URL,
   INR_CURRENCY_CODE,
   REST_COUNTRIES_CURRENCY_URL,
   REST_COUNTRIES_URL,
-  TWENTY_FOUR_HOURS_MS,
+  // TWENTY_FOUR_HOURS_MS,
 } from './constants';
 
 interface RestCountryCurrency {
@@ -35,7 +37,8 @@ interface CurrencyInfo {
   code: string;
   symbol: string;
   rate: number;
-  timestamp: number;
+  name?: string;
+  timestamp?: number;
 }
 
 @Injectable()
@@ -118,109 +121,24 @@ export class ExternalCurrencyService {
     return rateData.rates[code];
   }
 
-  private getFallbackCurrencyInfo(): {
-    code: string;
-    symbol: string;
-    rate: number;
-    name: string;
-  } {
-    return {
-      code: DEFAULT_CURRENCY.code,
-      symbol: DEFAULT_CURRENCY.symbol,
-      rate: DEFAULT_CURRENCY.rate,
-      name: 'US Dollar',
-    };
-  }
+  getCurrencyInfo(countryName: string): Promise<CurrencyInfo> {
+    const trimmedCountryName = countryName.trim().toLowerCase();
 
-  async getCurrencyInfo(countryName: string): Promise<CurrencyInfo> {
-    const trimmedCountryName = countryName.trim();
-    const cacheKey = `${CACHE_KEY.CURRENCY}:${trimmedCountryName.toLowerCase()}`;
-
-    const cached = await this.cacheService.get<CurrencyInfo>(cacheKey);
-    const now = Date.now();
-    if (cached && now - cached.timestamp < TWENTY_FOUR_HOURS_MS) {
-      return cached;
-    }
-
-    const isSupported = await this.isCountrySupported(trimmedCountryName);
-
-    let code: string;
-    let symbol: string;
-    let rate: number;
-    let currencyName: string;
-
-    if (!isSupported) {
-      ({
-        code,
-        symbol,
-        rate,
-        name: currencyName,
-      } = this.getFallbackCurrencyInfo());
-    } else {
-      try {
-        const {
-          code: fetchedCode,
-          symbol: fetchedSymbol,
-          name: fetchedName,
-        } = await this.fetchCountryCurrencyData(trimmedCountryName);
-        code = fetchedCode;
-        symbol = fetchedSymbol;
-        currencyName = fetchedName;
-        rate = await this.fetchExchangeRate(code);
-      } catch (error) {
-        console.log('Fallback to USD:', error);
-        ({
-          code,
-          symbol,
-          rate,
-          name: currencyName,
-        } = this.getFallbackCurrencyInfo());
-      }
-    }
-
-    const currencyInfo: CurrencyInfo = {
-      code,
-      symbol,
-      rate,
-      timestamp: now,
-    };
-    await this.cacheService.create(cacheKey, currencyInfo, CACHE_TTL_SECONDS);
-
-    return currencyInfo;
+    return Promise.resolve(
+      countryCurrencyMap[trimmedCountryName] ?? {
+        code: DEFAULT_CURRENCY.code,
+        symbol: DEFAULT_CURRENCY.symbol,
+        rate: DEFAULT_CURRENCY.rate,
+        name: 'US Dollar',
+      },
+    );
   }
 
   async getCurrencyInfoByCode(currencyCode: string): Promise<CurrencyInfo> {
     const code = currencyCode.toUpperCase();
-    const cacheKey = `${CACHE_KEY.CURRENCY_CODE}:${code.toLowerCase()}`;
-    const cached = await this.cacheService.get<CurrencyInfo>(cacheKey);
-    const now = Date.now();
-    if (cached && now - cached.timestamp < TWENTY_FOUR_HOURS_MS) {
-      return cached;
-    }
-    let symbol = '';
-    let name = '';
-    let rate: number = DEFAULT_CURRENCY.rate;
-
-    try {
-      ({ symbol, name } = await this.fetchCurrencyDetailsByCode(code));
-    } catch (error) {
-      console.error(`Failed to fetch symbol/name for ${code}:`, error);
-    }
-
-    try {
-      rate = await this.fetchExchangeRate(code);
-    } catch (error) {
-      console.error(`Failed to fetch rate for ${code}:`, error);
-    }
-
-    // Fallbacks
-    symbol = symbol || (CURRENCY_SYMBOL_MAP[code] ?? DEFAULT_CURRENCY.symbol);
-    name = name || (code === DEFAULT_CURRENCY.code ? 'US Dollar' : 'Unknown');
-
-    const currencyInfo: CurrencyInfo = { code, symbol, rate, timestamp: now };
-    await this.cacheService.create(cacheKey, currencyInfo, CACHE_TTL_SECONDS);
-
-    return currencyInfo;
+    return Promise.resolve(
+      CURRENCY_CONFIG[code.toUpperCase()] ?? CURRENCY_CONFIG.USD,
+    );
   }
 
   async convertFromINR(

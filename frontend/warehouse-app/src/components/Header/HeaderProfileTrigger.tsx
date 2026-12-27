@@ -110,6 +110,7 @@ const HeaderProfileTrigger = ({
                 />
               )}
 
+              {/* TODO: Enable change country toggle indication nedded
               {countryCode && countryName && showChangeCountry && (
                 <Box
                   onClick={handleChangeCountryClick}
@@ -172,7 +173,7 @@ const HeaderProfileTrigger = ({
                   )}
                   
                 </Box>
-              )}
+              )} */}
             </span>
           </>
         )}

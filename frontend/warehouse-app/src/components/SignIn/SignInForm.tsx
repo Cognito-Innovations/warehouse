@@ -11,9 +11,10 @@ import { clearAllCookies } from "../../lib/cookieUtils";
 
 interface SignInFormProps {
   callbackUrl?: string;
+  currencyCode: string
 }
 
-export default function SignInForm({ callbackUrl }: SignInFormProps) {
+export default function SignInForm({ callbackUrl,currencyCode }: SignInFormProps) {
   const { isAuthenticated } = useAuth();
   const { data: session, status } = useSession();
 
@@ -43,6 +44,12 @@ export default function SignInForm({ callbackUrl }: SignInFormProps) {
 
     try {
       clearAllCookies();
+      setCookie("currency_code", currencyCode, {
+        path: "/",
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+
       const result = await signIn("google", {
         callbackUrl: redirectTo,
       });

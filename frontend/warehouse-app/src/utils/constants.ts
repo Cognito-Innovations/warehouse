@@ -74,8 +74,8 @@ export const DEFAULT_CURRENCY_INFO = {
 
 
 export const DEFAULT_LOCATION = {
-  countryName: "USA", // United States of America //India
-  countryCode: "US" // US //IN
+  countryName: "India", // United States of America //India
+  countryCode: "IN" // US //IN
 }
 
 export const INR_CURRENCY = {
@@ -98,4 +98,33 @@ export const ECOMMERCE_EXCLUDED_PATHS = [
   ROUTES.ASSISTED_SHOPPING_HISTORY,
 ];
 
+export const WORLD_BOUNDS = {
+  'MALDIVES': {
+      minLatitude: -0.5,
+      maxLatitude: 7.5,
+      minLongitude: 72,
+      maxLongitude: 74,
+    },
+    'SRI_LANKA':{
+      minLatitude: 5.5,
+      maxLatitude: 10,
+      minLongitude: 79,
+      maxLongitude: 82,
+    },
+    'INDIA':{
+      minLatitude: 6.5,
+      maxLatitude: 37.5,
+      minLongitude: 68,
+      maxLongitude: 97.5,
+    },
+    'US':{
+      minLatitude: 24,
+      maxLatitude: 49.5,
+      minLongitude: -125,
+      maxLongitude: -66.5,
+    }
+}
+
 export const AUTH_COOKIE_NAME = "auth-token";
+export const LOCATION_STORAGE_KEY = "palakart-user-location";
+export const LOCATION_UPDATED_EVENT = "warehouse-location-updated";

@@ -1,5 +1,6 @@
 import NextAuth, { type NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import { cookies } from "next/headers";
 import { generateSequentialSuiteNumber } from "../utils/auth.utils";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_NEST_BACKEND_URL || "http://localhost:3001";
@@ -52,6 +53,7 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
         try {
+          const currencyCode = (await cookies()).get("currency_code")?.value;
           const suiteNumber = generateSequentialSuiteNumber();
 
           const res = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -63,6 +65,7 @@ export const authOptions: NextAuthOptions = {
               role: "user",
               suite_no: suiteNumber,
               identifier: "google",
+              currencyCode: currencyCode ?? "USD"
             }),
           });
 

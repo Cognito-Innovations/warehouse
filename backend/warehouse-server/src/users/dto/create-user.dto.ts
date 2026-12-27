@@ -22,13 +22,16 @@ export enum Gender {
 }
 
 export class CreateUserDto {
+  @IsString()
+  currencyCode!: string;
+
   @IsEmail()
-  email: string;
+  email!: string;
 
   @IsString()
   @IsOptional()
   @MinLength(6)
-  password: string;
+  password!: string;
 
   @IsOptional()
   @IsString()

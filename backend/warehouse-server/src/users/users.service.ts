@@ -13,7 +13,10 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserPreferenceDto } from 'src/user-preferences/dto/create-user-preference.dto';
 import { UserPreferencesService } from 'src/user-preferences/user-preferences.service';
-import { DEFAULT_USER_PREFERENCE } from 'src/shared/constants';
+import {
+  DEFAULT_USER_PREFERENCE,
+  USER_PREFERENCE_BY_CURRENCY_CODE,
+} from 'src/shared/constants';
 
 @Injectable()
 export class UsersService {
@@ -74,30 +77,67 @@ export class UsersService {
     return this.userRepository.findOne({ where: { name } });
   }
 
-  async create(createUserDto: CreateUserDto): Promise<User> {
-    let passwordToSave = createUserDto.password;
-
-    const shouldHash = (createUserDto as any).shouldHashPassword !== false;
-    if (shouldHash && passwordToSave) {
-      const salt = await bcrypt.genSalt();
-      passwordToSave = await bcrypt.hash(passwordToSave, salt);
-    }
-
-    const user = this.userRepository.create({
-      ...createUserDto,
-      password: passwordToSave,
-    });
-    const savedUser = await this.userRepository.save(user);
-
-    const createPreferenceDto: CreateUserPreferenceDto = {
-      user_id: savedUser.id,
-      courier_id: (createUserDto as any).courier_id || DEFAULT_USER_PREFERENCE.COURIER,
+  get_user_preference_foreign_key(currencyCode: string): {
+    courier_id: string;
+    currency_id: string;
+    country_id: string;
+  } {
+    const default_preference = {
+      courier_id: DEFAULT_USER_PREFERENCE.COURIER,
       currency_id: DEFAULT_USER_PREFERENCE.CURRENCY,
+      country_id: DEFAULT_USER_PREFERENCE.COUNTRY,
     };
-    await this.userPreferencesService.create(createPreferenceDto);
+    try {
+      const preference =
+        USER_PREFERENCE_BY_CURRENCY_CODE[currencyCode.toUpperCase()];
 
-    (savedUser as any).password = undefined;
-    return savedUser;
+      return preference
+        ? {
+            courier_id: preference.COURIER,
+            currency_id: preference.CURRENCY,
+            country_id: preference.COUNTRY,
+          }
+        : default_preference;
+    } catch {
+      return default_preference;
+    }
+  }
+
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    try {
+      let passwordToSave = createUserDto.password;
+
+      const shouldHash =
+        !('shouldHashPassword' in createUserDto) ||
+        createUserDto.shouldHashPassword !== false;
+      if (shouldHash && passwordToSave) {
+        const salt = await bcrypt.genSalt();
+        passwordToSave = await bcrypt.hash(passwordToSave, salt);
+      }
+
+      const user = this.userRepository.create({
+        ...createUserDto,
+        password: passwordToSave,
+      });
+      const savedUser = await this.userRepository.save(user);
+
+      const { courier_id, currency_id } = this.get_user_preference_foreign_key(
+        createUserDto.currencyCode,
+      );
+
+      const createPreferenceDto: CreateUserPreferenceDto = {
+        user_id: savedUser.id,
+        courier_id: courier_id,
+        currency_id: currency_id,
+      };
+      await this.userPreferencesService.create(createPreferenceDto);
+
+      delete (savedUser as Partial<User>).password;
+      return savedUser;
+    } catch (err) {
+      console.log('err:', err);
+      throw err;
+    }
   }
 
   async update(

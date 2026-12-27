@@ -11,7 +11,7 @@ import {
   Button,
   useTheme,
 } from "@mui/material";
-import { Add } from "@mui/icons-material";
+import { Add, RocketLaunch} from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 
 import useProductStore from "@/store/productStore";
@@ -144,6 +144,27 @@ export default function EcommerceProductCard({
               Qty: {unitValue} {measurementLabel}
             </Typography>
           )}
+          <Typography
+            component="span"
+            variant="caption"
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: { xs: 0.25, sm: 0.5 },
+              px: { xs: 0.75, sm: 1 },
+              py: { xs: 0.25, sm: 0.375 },
+              borderRadius: "999px",
+              bgcolor: theme.palette.success.light + "45",
+              color: theme.palette.success.dark,
+              fontSize: { xs: "0.45rem", sm: theme.typography.caption.fontSize },
+              lineHeight: 1.2,
+              fontWeight: 600,
+              whiteSpace: "nowrap",
+            }}
+          >
+            <RocketLaunch sx={{ fontSize: { xs: "0.475rem", sm: "1rem" } }} />
+            Free delivery
+          </Typography>
         </Box>
         <Typography
           variant="body2"
@@ -154,15 +175,6 @@ export default function EcommerceProductCard({
             textOverflow: "ellipsis",
             fontSize: { xs: "0.8rem", sm: "0.9rem" },
             mb: { xs: 0.5, sm: 0.25 },
-
-            // display: "-webkit-box",
-            // WebkitLineClamp: { xs: 1, sm: 2 },
-            // WebkitBoxOrient: "vertical",
-            // overflow: "hidden",
-            // fontSize: { xs: "0.8rem", sm: "0.9rem" },
-            // mb: { xs: 0.5, sm: 0.25 },
-            // lineHeight: { xs: 1.2, sm: 1.4 },
-            // minHeight: { xs: 19.2, sm: "auto" },
           }}
         >
           {product.name || ""}
@@ -275,10 +287,7 @@ export default function EcommerceProductCard({
               onDecrement={handleDecreaseClick}
             />
           )}
-          
         </Box>
-        
-        
       </CardContent>
     </Card>
   );

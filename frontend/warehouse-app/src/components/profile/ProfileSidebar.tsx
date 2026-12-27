@@ -117,6 +117,7 @@ export default function ProfileSidebar({ activeView, onSelectView }: ProfileSide
 
                     <Divider component="li" />
 
+                    {/* TODO: Enable change country feature, when critical
                     <ListItem disablePadding>
                         <ListItemButton
                             selected={activeView === "country"}
@@ -136,11 +137,11 @@ export default function ProfileSidebar({ activeView, onSelectView }: ProfileSide
                             <ListItemText primary="Change Country" primaryTypographyProps={{ fontWeight: activeView === "country" ? 700 : 500 }} />
                             {activeView === "country" && <ChevronRight color="primary" />}
                         </ListItemButton>
-                    </ListItem>
+                    </ListItem> */}
 
                     <Divider component="li" />
 
-                    <ListItem disablePadding>
+                    {/* <ListItem disablePadding>
                         <ListItemButton
                             selected={activeView === "currency"}
                             onClick={() => onSelectView("currency")}
@@ -159,7 +160,7 @@ export default function ProfileSidebar({ activeView, onSelectView }: ProfileSide
                             <ListItemText primary="Change Currency" primaryTypographyProps={{ fontWeight: activeView === "currency" ? 700 : 500 }} />
                             {activeView === "currency" && <ChevronRight color="primary" />}
                         </ListItemButton>
-                    </ListItem>
+                    </ListItem> */}
                 </List>
             </Paper>
         </Box>

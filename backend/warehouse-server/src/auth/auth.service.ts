@@ -88,6 +88,7 @@ export class AuthService {
           ? Identifier.Google
           : Identifier.Email,
       gender: registerDto.gender as Gender,
+      currencyCode: registerDto.currencyCode,
       shouldHashPassword: false,
     });
 

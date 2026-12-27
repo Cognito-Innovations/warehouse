@@ -20,6 +20,45 @@ export const DEFAULT_CURRENCY = {
   rate: DEFAULT_CURRENCY_RATE,
 } as const;
 
+interface CurrencyConfig {
+  code: string;
+  symbol: string;
+  rate: number;
+}
+
+const INDIA_RATE = 92.86;
+const MALDIVES_RATE = 15.4;
+const SRILANKA_RATE = 333.57;
+const US_RATE = 1;
+
+export const CURRENCY_CONFIG: Record<string, CurrencyConfig> = {
+  INR: { code: 'INR', symbol: '₹', rate: INDIA_RATE },
+  MVR: { code: 'MVR', symbol: 'MVR', rate: MALDIVES_RATE },
+  LKR: { code: 'LKR', symbol: 'Rs', rate: SRILANKA_RATE },
+  USD: { code: 'USD', symbol: '$', rate: US_RATE },
+};
+
+export const countryCurrencyMap = {
+  india: {
+    code: 'INR',
+    symbol: '₹',
+    rate: INDIA_RATE,
+    name: 'Indian Rupee',
+  },
+  maldives: {
+    code: 'MVR',
+    symbol: 'MVR',
+    rate: MALDIVES_RATE,
+    name: 'Maldivian Rufiyaa',
+  },
+  'sri lanka': {
+    code: 'LKR',
+    symbol: 'Rs',
+    rate: SRILANKA_RATE,
+    name: 'Sri Lankan Rupee',
+  },
+};
+
 export const BASE_EXCHANGE_CURRENCY = DEFAULT_CURRENCY_CODE;
 
 export const CURRENCY_SYMBOL_MAP: Record<string, string> = {
@@ -35,9 +74,41 @@ export const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 export const CACHE_TTL_SECONDS = 25 * 60 * 60; // Slightly more than 24h
 
 export const DEFAULT_USER_PREFERENCE = {
-  COURIER: '1d54af16-2b48-48af-b93e-e79f11f32908',
+  COURIER: '1d54af16-2b48-48af-b93e-e79f11f32908', //TODO Replace with actual id of US
   CURRENCY: '2aff9b99-0149-4d24-91e7-73aac0fbc9a8',
   COUNTRY: '85593ba9-bddc-469a-b86b-698fbb7b94f8',
+};
+
+interface UserPreferenceForeignKeys {
+  COUNTRY: string;
+  CURRENCY: string;
+  COURIER: string;
+}
+
+export const USER_PREFERENCE_BY_CURRENCY_CODE: Record<
+  string,
+  UserPreferenceForeignKeys
+> = {
+  LKR: {
+    COURIER: '22184b78-7556-47ae-8396-a5dc5bcb7b70',
+    CURRENCY: '65c6a54c-791c-4b06-b6f7-601c36c9b432',
+    COUNTRY: '14ac4f13-ee8f-45bc-bfd3-2ce2ffe624f7',
+  },
+  MVR: {
+    COURIER: '3e0a28a4-85d0-4f04-986e-c6685bf3f454',
+    CURRENCY: 'dab8ec84-f6c5-4fbf-a063-264a9116d27b',
+    COUNTRY: '3c3221eb-77ba-4de7-9ae8-aa0481b4e704',
+  },
+  INR: {
+    COURIER: '60991119-7d78-4137-8476-587ea3cdcb74',
+    COUNTRY: '8a16cf87-584f-4b8a-b816-4e512adc6401',
+    CURRENCY: '24a14a1d-e595-4ec9-82bc-4c7c012f051b',
+  },
+  USD: {
+    COURIER: '60991119-7d78-4137-8476-587ea3cdcb74', //TODO Replace with actual id of US
+    COUNTRY: '8a16cf87-584f-4b8a-b816-4e512adc6401',
+    CURRENCY: '24a14a1d-e595-4ec9-82bc-4c7c012f051b',
+  },
 };
 
 export const CACHE_KEY = {

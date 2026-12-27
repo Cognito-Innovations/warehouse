@@ -82,7 +82,7 @@ export class OrderController {
   @UseInterceptors(FileInterceptor('paymentfile'))
   processOrderByFile(
     @Param('id') id: string,
-    @UploadedFile() paymentfile: unknown,
+    @UploadedFile() paymentfile: Express.Multer.File,
   ) {
     return this.orderService.processOrderByFile(id, paymentfile);
   }

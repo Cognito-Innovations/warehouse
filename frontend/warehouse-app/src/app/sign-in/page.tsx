@@ -6,10 +6,12 @@ import { Box, CircularProgress } from "@mui/material";
 import { useSession } from "next-auth/react";
 import SignInForm from "../../components/SignIn/SignInForm";
 import { ROUTES } from "@/utils/constants";
+import { useDetectUserLocation } from "@/store/useDetectUserLocation";
 
 function SignInContent() {
   const { data: session, status } = useSession();
   const searchParams = useSearchParams();
+  const { currencyCode, countryCode, isLoaded } = useDetectUserLocation();
   const callbackUrl = searchParams.get("callbackUrl") ?? ROUTES.ROOT;
 
   useEffect(() => {
@@ -47,7 +49,7 @@ function SignInContent() {
           bgcolor: "#fff"
         }}
       >
-        <SignInForm callbackUrl={callbackUrl} />
+        <SignInForm callbackUrl={callbackUrl} currencyCode={currencyCode} />
       </Box>
 
       <Box

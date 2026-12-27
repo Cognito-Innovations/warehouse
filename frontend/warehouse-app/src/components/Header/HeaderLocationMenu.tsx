@@ -83,13 +83,13 @@ const HeaderLocationMenu: React.FC<HeaderLocationMenuProps> = ({
                 <Divider sx={{ mb: 2 }} />
 
                 
-                <Box sx={{ mb: 2 }}>
+                <Box>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                        Currently selected country: <span className="font-bold">{countryCode === "AE" ? "UAE" : countryCode}</span>
+                        Selected country: <span className="font-bold">{countryCode === "AE" ? "UAE" : countryCode}</span>
                     </Typography>
                 </Box>
 
-                <Button
+                {/* <Button
                     variant="outlined"
                     fullWidth
                     size="small"
@@ -97,7 +97,7 @@ const HeaderLocationMenu: React.FC<HeaderLocationMenuProps> = ({
                     sx={{ textTransform: "none" }}
                 >
                     Change Location or Currency
-                </Button>
+                </Button> */}
             </Box>
         </Menu>
     );

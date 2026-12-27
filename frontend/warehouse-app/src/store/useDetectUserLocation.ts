@@ -1,73 +1,65 @@
 "use client";
 
 import { create } from "zustand";
-import { DEFAULT_CURRENCY_INFO, DEFAULT_LOCATION, GUEST_LOCATION_STORAGE_KEY } from "@/utils/constants";
-import { clearDataFromLocalStorage, getDataFromLocalStorage, setDataInLocalStorage } from "@/utils/localStorageUtils";
-import { getUserPreferences } from "@/lib/api.service";
-import { destructLocationData, destructUserPreferenceData } from "@/utils/preferences.utils";
-import { fetchCurrencyAndCodeByIp } from "@/utils/getUserCountry";
+import {
+  DEFAULT_CURRENCY_INFO,
+  DEFAULT_LOCATION,
+  LOCATION_STORAGE_KEY,
+} from "@/utils/constants";
+import { detectLocationFromCoordinates } from "@/utils/location.utils";
 
 export const useDetectUserLocation = create<any>((set, get) => {
+  let defaultLocation = {
+      isFetching: false,
+      isLoaded: true,
+      countryCode: DEFAULT_LOCATION.countryCode,
+      countryName: DEFAULT_LOCATION.countryName,
+      currencyCode: DEFAULT_CURRENCY_INFO.code,
+      currencySymbol: DEFAULT_CURRENCY_INFO.symbol,
+      currencyRate: DEFAULT_CURRENCY_INFO.rate,
+    };
 
-  const fetchLocationBasedOnUser = async(userId?: string) => {
-    const { isLoaded, isFetching } = get();
+  const getLocationBasedOnCord = (
+    detectedLocation: object | null,
+    fallbackLocation: typeof defaultLocation,
+  ): typeof defaultLocation => {
+    if (detectedLocation) {
+      return {
+        ...fallbackLocation,
+        ...detectedLocation,
+      };
+    }
 
-    if (isLoaded || isFetching) return;
+    return fallbackLocation;
+  };
 
+  const fetchLocationBasedOnUser = async () => {
     set({ isFetching: true });
 
     try {
-      if (userId) {
-        clearDataFromLocalStorage(GUEST_LOCATION_STORAGE_KEY)
-        const preferenceData = await getUserPreferences(userId);
-        const countryWithCurrencyDetails = destructUserPreferenceData(preferenceData);
-        set({...countryWithCurrencyDetails, isLoaded: true});
+      const savedLocation = window.localStorage.getItem(LOCATION_STORAGE_KEY);
+      if (!savedLocation) {
+        set(defaultLocation);
       }
-      else {
-        const guestData = getDataFromLocalStorage(GUEST_LOCATION_STORAGE_KEY);
-        if (guestData) {
-          const countryWithCurrencyDetails = destructLocationData(guestData)
-          set({...countryWithCurrencyDetails, isLoaded: true});
-        }
-        else {
-          const {countryCode, countryName, currencyInfo} = await fetchCurrencyAndCodeByIp()
-          setDataInLocalStorage(GUEST_LOCATION_STORAGE_KEY, {
-            countryCode,
-            countryName,
-            currencyInfo,
-          });
 
-          set({
-            countryCode,
-            countryName,
-            currencyCode: currencyInfo.code,
-            currencySymbol: currencyInfo.symbol,
-            currencyRate: currencyInfo.rate,
-            isLoaded: true,
-          });
-        }
-      }
-    } catch (error) {
-       set({ 
-        isFetching: false, isLoaded: true, 
-        countryCode: DEFAULT_LOCATION.countryCode, 
-        countryName: DEFAULT_LOCATION.countryName,
-        currencyCode: DEFAULT_CURRENCY_INFO.code, 
-        currencySymbol: DEFAULT_CURRENCY_INFO.symbol, 
-        currencyRate: DEFAULT_CURRENCY_INFO.rate 
-      });
-    } finally {
-      set({ isFetching: false, isLoaded: true });
+      const coordinates = JSON.parse(savedLocation || "{}") as {
+        latitude?: number;
+        longitude?: number;
+      };
+      const detectedLocation = detectLocationFromCoordinates(
+        coordinates?.latitude ?? 40.7128, //TODO: Set default to New York, US.
+        coordinates?.longitude ?? -74.0060, //TODO: Set default to New York, US.
+      );
+
+      defaultLocation = getLocationBasedOnCord(detectedLocation, defaultLocation)
+      set(defaultLocation);
+    } catch {
+      set(defaultLocation);
     }
   };
 
   return {
-    countryCode: DEFAULT_LOCATION.countryCode,
-    countryName: DEFAULT_LOCATION.countryName,
-    currencyCode: DEFAULT_CURRENCY_INFO.code,
-    currencySymbol: DEFAULT_CURRENCY_INFO.symbol,
-    currencyRate: DEFAULT_CURRENCY_INFO.rate,
-    isLoaded: false,
+    ...defaultLocation,
     fetchLocationBasedOnUser,
   };
 });

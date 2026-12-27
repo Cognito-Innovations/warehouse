@@ -10,12 +10,12 @@ const CategoryItems = () => {
 
   return (
     <>
-      {categories?.map((category: any) => {
+      {categories?.map((category: any, index) => {
         const isActive = selectedCategory === category.slug;
 
         return (
           <Box
-            key={`category-${category.slug}`}
+            key={`category-${category.slug}-${index}`}
             onClick={() => {
               router.push(`/ecommerce/category/${category.slug}`);
             }}
