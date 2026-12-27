@@ -6,17 +6,13 @@ import { toast } from "sonner";
 import { getOrders } from "../services/api.services";
 import TopNavbar from "../components/Layout/TopNavbar";
 import OrdersTable from "../components/Orders/OrdersTable";
-import StatusChip from "../components/common/StatusChip";
-import { formatCurrency } from "../utils/formatCurrency";
-import { formatDateTime } from "../utils/formatDateTime";
 import type { ColumnDefinition } from "../types/table";
 // import EditOrderStatusModal from "../components/Orders/EditOrderStatusModal";
 import ExportOrdersButton from "../components/Orders/ExportOrderButton";
-import { ORDER_STATUS_OPTIONS } from "../utils/constants";
-import type { OrderRow } from "../types";
+import type { EcommerceOrderRow } from "../types/order";
 
 const Orders: React.FC = () => {
-  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [orders, setOrders] = useState<EcommerceOrderRow[]>([]);
   const [loading, setLoading] = useState(false);
   // const [selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
 
@@ -36,52 +32,53 @@ const Orders: React.FC = () => {
     fetchOrders();
   }, [fetchOrders]);
 
-  const columns: ColumnDefinition<OrderRow>[] = [
-    {
-      header: "Order No.",
-      cell: (row) => <Typography variant="body2" fontWeight={500}>{row.order_number}</Typography>,
-      width: "15%",
-    },
+  const columns: ColumnDefinition<EcommerceOrderRow>[] = [
     {
       header: "Customer",
       cell: (row) => <Typography variant="body2">{row.user_name}</Typography>,
-      width: "13%",
+      width: "15%",
     },
     {
-      header: "Items",
-      cell: (row) => {
-        const count = parseInt(row.items_count || '0', 10);
-        return <Typography variant="body2">{isNaN(count) ? 0 : count}</Typography>;
-      },
-      width: "8%",
+      header: "Email",
+      cell: (row) => <Typography variant="body2">{row.email_address}</Typography>,
+      width: "15%",
     },
     {
-      header: "Total",
-      cell: (row) => {
-        const amount = Number(row.total_amount || '0');
-        return <Typography variant="body2">{isNaN(amount) ? formatCurrency(0) : formatCurrency(amount)}</Typography>;
-      },
+      header: "Phone",
+      cell: (row) => <Typography variant="body2">{row.phone_number}</Typography>,
       width: "12%",
     },
     {
-      header: "Payment Mode",
-      cell: (row) => <Typography variant="body2">{row.payment_mode || 'Unknown'}</Typography>,
-      width: "12%",
+      header: "Product",
+      cell: (row) => <Typography variant="body2">{row.product_name}</Typography>,
+      width: "18%",
     },
     {
-      header: "Order Date",
-      cell: (row) => <Typography variant="body2">{formatDateTime(row.created_at)}</Typography>,
-      width: "12%",
+      header: "Quantity",
+      cell: (row) => <Typography variant="body2">{row.quantity}</Typography>,
+      width: "10%",
     },
-    // {
-    //   header: "Payment",
-    //   cell: (row) => <StatusChip status={row.payment_status} />,
-    //   width: "10%",
-    // },
     {
-      header: "Status",
-      cell: (row) => <StatusChip status={row.status} />,
-      width: "12%",
+      header: "Address",
+      cell: (row) => <Typography variant="body2">{row.address}</Typography>,
+      width: "20%",
+    },
+    {
+      header: "Payment",
+      cell: (row) => row.payment_file_url ? (
+        <Typography
+          component="a"
+          href={row.payment_file_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="body2"
+        >
+          View payment
+        </Typography>
+      ) : (
+        <Typography variant="body2">Not provided</Typography>
+      ),
+      width: "10%",
     },
   ];
 
@@ -111,11 +108,8 @@ const Orders: React.FC = () => {
           rows={orders}
           columns={columns}
           loading={loading}
-          statusOptions={ORDER_STATUS_OPTIONS}
           noDataMessage="No orders available"
-          // onEdit={handleEditStatus}
-          getIdentifier={(row) => row.id}
-          getRowStatus={(row) => row.status}
+          getIdentifier={(row) => row.email_address}
         />
       </Box>
 

@@ -30,11 +30,13 @@ import { EcommerceOrderReference } from './entities/ecommerce-order-references.e
 import { PaymentService } from './services/payment.service';
 import { EcommerceUserDeliverySelection } from './entities/ecommerce_user_delivery_selections.entity';
 import { PaymentWebhookController } from './controllers/payment-webhook.controller';
+import { UserAddress } from 'src/user_address/user_address.entity';
 
 @Module({
   imports: [
     HttpModule,
     TypeOrmModule.forFeature([
+      UserAddress,
       EcommerceCategory,
       EcommerceSubCategory,
       EcommerceProduct,

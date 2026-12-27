@@ -18,44 +18,27 @@ import {
   useTheme,
 } from "@mui/material";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
-import OrderCardMobile from "./OrderCardMobile";
-import OrderTableRow from "./OrderTableRow";
 import { type ColumnDefinition } from "../../types/table";
 
-interface OrderRow {
-  id: string;
-  order_number: string;
-  user_name: string;
-  cashfree_payment_id: string;
-  items_count: string;
-  total_amount: string;
-  payment_mode: string;
-  created_at: string;
-  status: string;
-  payment_status: string;
-}
-
-interface OrdersTableProps {
-  rows: OrderRow[];
-  columns: ColumnDefinition<OrderRow>[];
+interface OrdersTableProps<T> {
+  rows: T[];
+  columns: ColumnDefinition<T>[];
   loading: boolean;
   statusOptions?: { value: string; label: string }[];
   noDataMessage: string;
-  // onEdit?: (id: string | number) => void;
-  getIdentifier: (row: OrderRow) => string | number;
-  getRowStatus: (row: OrderRow) => string;
+  getIdentifier: (row: T) => string | number;
+  getRowStatus?: (row: T) => string;
 }
 
-const OrdersTable: React.FC<OrdersTableProps> = ({
+const OrdersTable = <T,>({
   rows,
   columns,
   loading,
   statusOptions,
   noDataMessage,
-  // onEdit,
   getIdentifier,
   getRowStatus,
-}) => {
+}: OrdersTableProps<T>) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [page, setPage] = React.useState(0);
@@ -63,7 +46,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({
   const [statusFilter, setStatusFilter] = React.useState("All");
 
   const filteredRows =
-    statusFilter === "All"
+    statusFilter === "All" || !getRowStatus
       ? rows
       : rows.filter((row) => getRowStatus(row) === statusFilter);
 
@@ -130,11 +113,28 @@ const OrdersTable: React.FC<OrdersTableProps> = ({
       {isMobile ? (
         <Box sx={{ px: 2 }}>
           {visibleRows.map((row) => (
-            <OrderCardMobile
+            <Box
               key={String(getIdentifier(row))}
-              order={row}
-              // onEdit={onEdit}
-            />
+              sx={{
+                border: "1px solid #e5e7eb",
+                borderRadius: 2,
+                p: 2,
+                mb: 2,
+                bgcolor: "white",
+              }}
+            >
+              {columns.map((column) => (
+                <Box key={column.header} sx={{ mb: 1.5 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ display: "block", color: "text.secondary", mb: 0.5 }}
+                  >
+                    {column.header}
+                  </Typography>
+                  {column.cell(row)}
+                </Box>
+              ))}
+            </Box>
           ))}
           <TablePagination
             rowsPerPageOptions={[15, 25, 50]}
@@ -207,11 +207,17 @@ const OrdersTable: React.FC<OrdersTableProps> = ({
               </TableHead>
               <TableBody>
                 {visibleRows.map((row) => (
-                  <OrderTableRow
-                    key={String(getIdentifier(row))}
-                    order={row}
-                    // onEdit={onEdit}
-                  />
+                  <TableRow key={String(getIdentifier(row))}>
+                    {columns.map((column) => (
+                      <TableCell
+                        key={column.header}
+                        align={column.align || "left"}
+                        sx={{ py: 2.5, px: 3, width: column.width }}
+                      >
+                        {column.cell(row)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
                 ))}
               </TableBody>
             </Table>

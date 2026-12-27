@@ -4,15 +4,15 @@ export const PAYMENT_GATEWAY = {
   UNKNOWN: 'unknown',
 } as const;
 
-export const DEFAULT_CURRENCY_CODE = 'MVR'; //USD
+export const DEFAULT_CURRENCY_CODE = 'USD'; //USD // MVR
 
 export const INR_CURRENCY_CODE = 'INR';
 
-export const DEFAULT_CURRENCY_SYMBOL = 'ރ'; // $
+export const DEFAULT_CURRENCY_SYMBOL = '$'; // $ 'ރ
 
 export const DEFAULT_CURRENCY_RATE = 1;
 
-export const DEFAULT_COUNTRY_CODE = 'MV';
+export const DEFAULT_COUNTRY_CODE = 'US'; // MV
 
 export const DEFAULT_CURRENCY = {
   code: DEFAULT_CURRENCY_CODE,

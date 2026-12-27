@@ -82,6 +82,7 @@ export class ProductsService {
 
     const queryBuilder = this.productRepository
       .createQueryBuilder('product')
+      .andWhere('product.is_active = :isActive', { isActive: true })
       .leftJoin('product.category', 'category')
       .addSelect(['category.id', 'category.slug', 'category.name'])
       .leftJoinAndSelect('product.cargo_option', 'cargo_option');
@@ -91,7 +92,7 @@ export class ProductsService {
     if (isAdmin) {
       queryBuilder
         .leftJoinAndSelect('product.sub_category', 'sub_category')
-        .leftJoinAndSelect('product.measurements', 'measurements')
+        .leftJoinAndSelect('product.measurements', 'measurements');
     }
 
     // TODO: Uncomment the country filter when it's required
@@ -110,8 +111,8 @@ export class ProductsService {
     const [products, currencyInfo] = await Promise.all([
       queryBuilder
         .orderBy('product.created_at', 'DESC')
-        .skip(offset)
-        .take(limit)
+        // .skip(offset) //TODO: Uncomment these limit to limit products for lazy load
+        // .take(limit)
         .getMany(),
       isAdmin ? Promise.resolve(null) : this.getCurrencyInfo(currency, userId),
     ]);
@@ -169,8 +170,8 @@ export class ProductsService {
     // }
 
     const products = await queryBuilder
-      .skip(offset)
-      .take(limit)
+      // .skip(offset) //TODO: Uncomment these limit to limit products for lazy load
+      // .take(limit)
       .orderBy('product.created_at', 'DESC')
       .getMany();
 

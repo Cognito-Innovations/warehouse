@@ -3,23 +3,10 @@ import { AssessmentOutlined } from "@mui/icons-material";
 import { Button } from "@mui/material";
 import { toast } from "sonner";
 import * as XLSX from 'xlsx';
-import { formatDateTime } from "../../utils/formatDateTime";
-
-interface OrderRow {
-  id: string;
-  order_number: string;
-  user_name: string;
-  cashfree_payment_id: string;
-  items_count: string;
-  total_amount: string;
-  payment_mode: string;
-  created_at: string;
-  status: string;
-  // payment_status: string;
-}
+import type { EcommerceOrderRow } from "../../types/order";
 
 interface ExportOrdersButtonProps {
-  orders: OrderRow[];
+  orders: EcommerceOrderRow[];
 }
 
 const ExportOrdersButton: React.FC<ExportOrdersButtonProps> = ({ orders }) => {
@@ -30,21 +17,15 @@ const ExportOrdersButton: React.FC<ExportOrdersButtonProps> = ({ orders }) => {
       return;
     }
 
-    const data = orders.map((order) => {
-      const itemCount = parseInt(order.items_count || '0', 10);
-      const total = Number(order.total_amount || '0');
-      const timestampMs = Number(order.created_at || '0') * 1000;
-      return {
-        "Order Number": order.order_number,
-        "Customer Name": order.user_name,
-        "Item Count": isNaN(itemCount) ? 0 : itemCount,
-        "Total": isNaN(total) ? 0 : total,
-        "Payment Method": order.payment_mode || 'Unknown',
-        "Order Date": order.created_at ? formatDateTime(timestampMs) : '-',
-        "Status": order.status,
-        // "Payment Status": order.payment_status,
-      };
-    });
+    const data = orders.map((order) => ({
+      "Customer Name": order.user_name,
+      "Email": order.email_address,
+      "Phone": order.phone_number,
+      "Product": order.product_name,
+      "Quantity": order.quantity,
+      "Address": order.address,
+      "Payment": order.payment_file_url || "Not provided",
+    }));
 
     // Create workbook and worksheet
     const wb = XLSX.utils.book_new();

@@ -141,7 +141,7 @@ export default function EcommerceProductCard({
               color="text.secondary"
               sx={{ fontSize: { xs: "0.65rem", sm: "0.75rem" } }}
             >
-              Qty: {unitValue} {measurementLabel}
+              Qty left: {stockQuantity}
             </Typography>
           )}
           <Typography

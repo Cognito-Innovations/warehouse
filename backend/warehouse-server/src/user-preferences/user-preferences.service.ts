@@ -203,24 +203,32 @@ export class UserPreferencesService {
     currencyCode: string,
     price: number,
   ) {
-    const currencyInfo = await this.getCurrencyInfoByCode(currencyCode);
-    const { code, symbol, rate } = currencyInfo;
-    if (!code || !symbol || !rate) {
-      throw new BadRequestException(
-        'Currency code, symbol, or rate is missing',
-      );
-    }
-    const convertedPrice =
-      code === DEFAULT_CURRENCY.code ? Number(price) : Number(price) * rate;
+    try {
+      const currencyInfo = await this.getCurrencyInfoByCode(currencyCode);
+      const { code, symbol, rate } = currencyInfo;
+      if (!code || !symbol || !rate) {
+        throw new BadRequestException(
+          'Currency code, symbol, or rate is missing',
+        );
+      }
+      let convertedPrice = Number(price) * rate;
 
-    if (typeof convertedPrice !== 'number') {
-      throw new BadRequestException('Failed to get converted price');
+      convertedPrice = Number(convertedPrice.toFixed(2));
+      if (typeof convertedPrice !== 'number') {
+        throw new BadRequestException('Failed to get converted price');
+      }
+      return {
+        price: convertedPrice,
+        currency:
+          code === DEFAULT_CURRENCY.code ? DEFAULT_CURRENCY.symbol : symbol,
+      };
+    } catch (err) {
+      console.log('getFormattedConvertedPriceByCurrency error', err);
+      return {
+        price,
+        currency: currencyCode,
+      };
     }
-    return {
-      price: convertedPrice.toFixed(2),
-      currency:
-        code === DEFAULT_CURRENCY.code ? DEFAULT_CURRENCY.symbol : symbol,
-    };
   }
 
   async update(id: string, updateUserPreferenceDto: UpdateUserPreferenceDto) {

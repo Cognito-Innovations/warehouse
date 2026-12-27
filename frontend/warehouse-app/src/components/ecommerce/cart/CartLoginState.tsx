@@ -3,6 +3,7 @@ import { Box, Typography } from "@mui/material";
 import { useRouter, usePathname } from "next/navigation";
 
 export default function CartLoginState() {
+  // TODO Fix it cart -> login -> cart page and other flows
   const router = useRouter();
   const pathname = usePathname();
 

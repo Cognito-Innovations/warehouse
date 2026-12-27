@@ -415,7 +415,7 @@ export class CartService {
       if (!product) {
         throw new BadRequestException('Product not found');
       }
-      const unitPrice = Number(product.price);
+      const unitPrice = Number(Number(product.price).toFixed(2));
       if (unitPrice <= 0) {
         throw new BadRequestException('Invalid price for product');
       }
@@ -487,7 +487,6 @@ export class CartService {
       throw new BadRequestException('No valid cart items found');
     }
 
-    let totalWeight = 0;
     let totalDiscount = 0;
 
     const preparedItems = cartItems.map((item) => {
@@ -512,8 +511,15 @@ export class CartService {
         );
       }
 
-      const discountPercentage = Number(product.discount_percentage) || 0;
-      const discountAmountPerUnit = price * (discountPercentage / 100);
+      let discountAmountPerUnit = 0;
+      let discountPercentage = 0;
+      try {
+        discountPercentage = Number(product.discount_percentage) || 0;
+        discountAmountPerUnit = price * (discountPercentage / 100);
+      } catch (err) {
+        console.log('error in discountPercentage ', err);
+        discountAmountPerUnit = price;
+      }
       const totalItemDiscount = discountAmountPerUnit * allowedQuantity;
 
       totalDiscount += totalItemDiscount;
@@ -530,7 +536,6 @@ export class CartService {
         'kg', // TODO: product.measurement?.label ??
       );
       const itemWeight = weightPerUnit * allowedQuantity;
-      totalWeight += itemWeight;
 
       return {
         item,
@@ -551,13 +556,13 @@ export class CartService {
     if (!currencyCode || !countryCode) {
       throw new BadRequestException('Currency code or country code not found');
     }
+    // TODO: Enable once delivery rate will introduced
+    // const selectedDelivery = await this.deliverySelectionRepository.findOne({
+    //   where: { user_id: userId },
+    // });
 
-    const selectedDelivery = await this.deliverySelectionRepository.findOne({
-      where: { user_id: userId },
-    });
-
-    const totalDeliveryFee = selectedDelivery?.total_amount ?? 0;
-
+    // const totalDeliveryFee = selectedDelivery?.total_amount ?? 0;
+    const totalDeliveryFee = 0;
     const items: ComputedCartItem[] = preparedItems.map((data) => ({
       id: data.item.id,
       cart_id: userId,

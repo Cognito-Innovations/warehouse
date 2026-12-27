@@ -23,6 +23,7 @@ import { EcommerceUserDeliverySelection } from '../entities/ecommerce_user_deliv
 import { PayPalCaptureResource } from 'src/types/paypal-webhook.types';
 import { isSupportedImage, isSupportedPdf } from '../utils/image_pdf.utils';
 import { CloudinaryService } from 'src/shared/cloudinary.service';
+import { UserAddress } from 'src/user_address/user_address.entity';
 
 export interface OrderWithDetails extends EcommercePayment {
   total_amount: number;
@@ -35,9 +36,23 @@ interface CurrencyInfo {
   rate: number;
 }
 
+interface AllOrderRow {
+  quantity: string | number;
+  payment_file_url: string;
+  user_name: string;
+  email_address: string;
+  user_phone_number: string;
+  user_address: string;
+  product_name: string;
+}
+
 @Injectable()
 export class OrderService {
   constructor(
+    @InjectRepository(UserAddress)
+    private userAddressRepository: Repository<UserAddress>,
+    @InjectRepository(EcommerceUserProductStatus)
+    private readonly cartRepository: Repository<EcommerceUserProductStatus>,
     @InjectRepository(EcommercePayment)
     private readonly paymentRepository: Repository<EcommercePayment>,
     @InjectRepository(EcommerceOrderReference)
@@ -316,50 +331,100 @@ export class OrderService {
       display_currency: displayCurrency,
     })) as OrderWithDetails[];
   }
-
   async getAllOrders(): Promise<any[]> {
-    return this.paymentRepository
-      .createQueryBuilder('payment')
-      .innerJoin('payment.items', 'ref')
-      .innerJoin('ref.user_item', 'user_item')
-      .innerJoin('ref.product', 'product')
-      .innerJoin('users', 'u', 'u.id = user_item.user_id')
+    const rows = await this.cartRepository
+      .createQueryBuilder('cart')
+      .leftJoin('cart.user', 'user')
+      .leftJoin(UserAddress, 'address', 'address.user_id = user.id')
+      .leftJoin('cart.product', 'product')
       .select([
-        'payment.id AS "id"',
-        'payment.order_number AS "order_number"',
-        'payment.status AS "status"',
-        'payment.payment_mode AS "payment_mode"',
-        'payment.created_at AS "created_at"',
-        'payment.gateway_transaction_id AS "gateway_transaction_id"',
-        'COUNT(ref.id) AS "items_count"',
-        'SUM(product.price * user_item.quantity) AS "total_amount"',
-        'user_item.user_id AS "user_id"',
-        'u.name AS "user_name"',
+        'cart.quantity AS "quantity"',
+        'cart.payment_file_url AS "payment_file_url"',
+        'user.name AS "user_name"',
+        'user.email AS "email_address"',
+        'user.phone_number AS "user_phone_number"',
+        'address.address AS "user_address"',
+        'product.name AS "product_name"',
       ])
-      .where('payment.payment_gateway = :paymentGateway', {
-        paymentGateway: PAYMENT_GATEWAY.PAYPAL,
+      .where('cart.status = :status', {
+        status: UserProductStatus.ORDERED,
       })
-      .andWhere('payment.status = :paymentStatus', {
-        paymentStatus: Status.PAID,
-      })
-      .andWhere('user_item.status = :itemStatus', {
-        itemStatus: UserProductStatus.ORDERED,
-      })
-      .groupBy(
-        `
-        payment.id,
-        payment.order_number,
-        payment.status,
-        payment.payment_mode,
-        payment.created_at,
-        payment.gateway_transaction_id,
-        user_item.user_id,
-        u.name
-        `,
-      )
-      .orderBy('payment.created_at', 'DESC')
-      .getRawMany();
+      .orderBy('cart.updated_at', 'DESC')
+      .getRawMany<AllOrderRow>();
+
+    return rows.map((row) => ({
+      quantity: Number(row.quantity),
+      payment_file_url: row.payment_file_url,
+      user_name: row.user_name,
+      email_address: row.email_address,
+      phone_number: row.user_phone_number,
+      address: row.user_address,
+      product_name: row.product_name,
+    }));
   }
+
+  //TODO: Here is main logic, please revert when required of get all orders
+  // async getAllOrders(): Promise<any[]> {
+  // const cartItems = await this.cartRepository
+  //   .createQueryBuilder('cart')
+  //   .leftJoinAndSelect('cart.user', 'user')
+  //   .leftJoinAndMapOne(
+  //     'user.address',
+  //     UserAddress,
+  //     'address',
+  //     'address.user_id = user.id',
+  //   )
+  //   .leftJoinAndSelect('cart.product', 'product')
+  //   .leftJoinAndSelect('product.measurements', 'measurements')
+  //   .where('cart.status = :status', {
+  //     status: UserProductStatus.ORDERED,
+  //   })
+  //   .getMany();
+
+  // return cartItems;
+  // return this.paymentRepository
+
+  //   .createQueryBuilder('payment')
+  //   .innerJoin('payment.items', 'ref')
+  //   .innerJoin('ref.user_item', 'user_item')
+  //   .innerJoin('ref.product', 'product')
+  //   .innerJoin('users', 'u', 'u.id = user_item.user_id')
+  //   .select([
+  //     'payment.id AS "id"',
+  //     'payment.order_number AS "order_number"',
+  //     'payment.status AS "status"',
+  //     'payment.payment_mode AS "payment_mode"',
+  //     'payment.created_at AS "created_at"',
+  //     'payment.gateway_transaction_id AS "gateway_transaction_id"',
+  //     'COUNT(ref.id) AS "items_count"',
+  //     'SUM(product.price * user_item.quantity) AS "total_amount"',
+  //     'user_item.user_id AS "user_id"',
+  //     'u.name AS "user_name"',
+  //   ])
+  //   .where('payment.payment_gateway = :paymentGateway', {
+  //     paymentGateway: PAYMENT_GATEWAY.PAYPAL,
+  //   })
+  //   .andWhere('payment.status = :paymentStatus', {
+  //     paymentStatus: Status.PAID,
+  //   })
+  //   .andWhere('user_item.status = :itemStatus', {
+  //     itemStatus: UserProductStatus.ORDERED,
+  //   })
+  //   .groupBy(
+  //     `
+  //     payment.id,
+  //     payment.order_number,
+  //     payment.status,
+  //     payment.payment_mode,
+  //     payment.created_at,
+  //     payment.gateway_transaction_id,
+  //     user_item.user_id,
+  //     u.name
+  //     `,
+  //   )
+  //   .orderBy('payment.created_at', 'DESC')
+  //   .getRawMany();
+  // }
 
   async findOne(id: string): Promise<OrderWithDetails> {
     const payment = await this.paymentRepository

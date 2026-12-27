@@ -49,3 +49,13 @@ export interface OrderRow {
   order_date: string;
   status: string;
 }
+
+export interface EcommerceOrderRow {
+  quantity: number;
+  payment_file_url: string;
+  user_name: string;
+  email_address: string;
+  phone_number: string;
+  address: string;
+  product_name: string;
+}

@@ -1,6 +1,7 @@
 //TODO P0: Resolve these typescript errors
 import type { CargoOption, CategoryPayload, Country, Courier, CreateCountryPayload, CreateCourierPayload, CreateCurrencyPayload, Currency, DashboardMetrics, Package, ProductPayload, Rack, SubCategoryPayload, Supplier, UpdateCountryPayload, UpdateCourierPayload, UpdateCurrencyPayload, User } from '../types';
 import type { PreArrival } from '../types/PreArrival';
+import type { EcommerceOrderRow } from '../types/order';
 import api from './axios';
 
 export const getUsers = async (): Promise<User[]> => {
@@ -534,8 +535,8 @@ export const getMeasurements = async () => {
 };
 
 // Orders
-export const getOrders = async () => {
-  const response = await api.get("/ecommerce-orders/all");
+export const getOrders = async (): Promise<EcommerceOrderRow[]> => {
+  const response = await api.get<EcommerceOrderRow[]>("/ecommerce-orders/all");
   return response.data;
 };
 
