@@ -74,9 +74,9 @@ export const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 export const CACHE_TTL_SECONDS = 25 * 60 * 60; // Slightly more than 24h
 
 export const DEFAULT_USER_PREFERENCE = {
-  COURIER: '1d54af16-2b48-48af-b93e-e79f11f32908', //TODO Replace with actual id of US
-  CURRENCY: '2aff9b99-0149-4d24-91e7-73aac0fbc9a8',
-  COUNTRY: '85593ba9-bddc-469a-b86b-698fbb7b94f8',
+  COURIER: '8ceec358-82e3-47b5-bd30-ca69a61e0298',
+  COUNTRY: 'cdef8a75-acfd-4ba2-9a13-967808012349',
+  CURRENCY: 'd1ba4da7-aec8-4f31-a115-ff90044e0f96',
 };
 
 interface UserPreferenceForeignKeys {
@@ -105,9 +105,9 @@ export const USER_PREFERENCE_BY_CURRENCY_CODE: Record<
     CURRENCY: '24a14a1d-e595-4ec9-82bc-4c7c012f051b',
   },
   USD: {
-    COURIER: '60991119-7d78-4137-8476-587ea3cdcb74', //TODO Replace with actual id of US
-    COUNTRY: '8a16cf87-584f-4b8a-b816-4e512adc6401',
-    CURRENCY: '24a14a1d-e595-4ec9-82bc-4c7c012f051b',
+    COURIER: '8ceec358-82e3-47b5-bd30-ca69a61e0298',
+    COUNTRY: 'cdef8a75-acfd-4ba2-9a13-967808012349',
+    CURRENCY: 'd1ba4da7-aec8-4f31-a115-ff90044e0f96',
   },
 };
 
