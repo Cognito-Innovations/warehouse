@@ -44,6 +44,7 @@ interface AllOrderRow {
   user_phone_number: string;
   user_address: string;
   product_name: string;
+  size: string;
 }
 
 @Injectable()
@@ -337,6 +338,7 @@ export class OrderService {
       .leftJoin('cart.user', 'user')
       .leftJoin(UserAddress, 'address', 'address.user_id = user.id')
       .leftJoin('cart.product', 'product')
+      .leftJoin('cart.measurement', 'measurement')
       .select([
         'cart.quantity AS "quantity"',
         'cart.payment_file_url AS "payment_file_url"',
@@ -345,6 +347,7 @@ export class OrderService {
         'user.phone_number AS "user_phone_number"',
         'address.address AS "user_address"',
         'product.name AS "product_name"',
+        'measurement.label AS "size"',
       ])
       .where('cart.status = :status', {
         status: UserProductStatus.ORDERED,
@@ -360,6 +363,7 @@ export class OrderService {
       phone_number: row.user_phone_number,
       address: row.user_address,
       product_name: row.product_name,
+      size: row.size,
     }));
   }
 

@@ -34,14 +34,9 @@ const Orders: React.FC = () => {
 
   const columns: ColumnDefinition<EcommerceOrderRow>[] = [
     {
-      header: "Customer",
-      cell: (row) => <Typography variant="body2">{row.user_name}</Typography>,
-      width: "15%",
-    },
-    {
       header: "Email",
       cell: (row) => <Typography variant="body2">{row.email_address}</Typography>,
-      width: "15%",
+      width: "20%",
     },
     {
       header: "Phone",
@@ -56,7 +51,12 @@ const Orders: React.FC = () => {
     {
       header: "Quantity",
       cell: (row) => <Typography variant="body2">{row.quantity}</Typography>,
-      width: "10%",
+      width: "5%",
+    },
+    {
+       header: "Size",
+      cell: (row) => <Typography variant="body2">{row.size}</Typography>,
+      width: "5%",
     },
     {
       header: "Address",

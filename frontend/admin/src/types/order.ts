@@ -58,4 +58,5 @@ export interface EcommerceOrderRow {
   phone_number: string;
   address: string;
   product_name: string;
+  size: string
 }
