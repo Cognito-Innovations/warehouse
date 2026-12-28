@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { Card, CardContent, Stack, Typography, Box } from "@mui/material";
 import { Payment } from "@mui/icons-material";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { CartItem } from "@/types/ecommerce";
 import { convertToUSD } from "@/utils/priceUtils";
 import { DEFAULT_CURRENCY_INFO } from "@/utils/constants";
 import { OrderFailedModal } from "../orderFailedModal";
+import { BankDetailsCard } from "./BankCart";
 
 interface OrderTotalsData {
   subtotal: number;
@@ -24,8 +25,6 @@ interface OrderTotalsData {
   platformFee: number;
   payable_total: number;
 }
-
-
 interface OrderSummaryProps {
   items: CartItem[];
   totals: OrderTotalsData;
@@ -48,21 +47,56 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showFailureModal, setShowFailureModal] = useState(false)
   const [isFinalizingPayment, setIsFinalizingPayment] = useState(false);
+  const [bankAccountDetails, setBankAccountDetails] = useState({
+    'account_number': '',
+    'name': '',
+    'currency': '',
+    'cvv': ''
+  })
 
   const formatPriceWithOptionalLocal = useCallback((amount: number) => {
-    try{
+    try {
       const usdAmount = convertToUSD(amount, currencyCode, currencyRate);
       const usdText = `$${usdAmount.toFixed(2)}`;
       if (currencyCode === DEFAULT_CURRENCY_INFO.code) {
         return usdText;
       }
       return `${usdText} (${formatLocalPrice(amount)})`;
-    } catch(err){
+    } catch (err) {
       return amount
     }
   }, [currencyCode, currencyRate]);
 
   const { isProcessing, initiateOrder } = useOrderPayment();
+
+  const get_bank_details_based_country = (currencyCode: string) => {
+    if (currencyCode == 'MVR') {
+      setBankAccountDetails({
+        'account_number': '7770000040234',
+        'name': 'RB International Pvt Ltd',
+        'currency': 'MVR',
+        'cvv': '472'
+      })
+    } else if (currencyCode == 'LKR') {
+      setBankAccountDetails({
+        'account_number': '7770000040234',
+        'name': 'RB International Pvt Ltd',
+        'currency': 'MVR',
+        'cvv': '472'
+      })
+    } else {
+      setBankAccountDetails({
+        'account_number': '7770000040234',
+        'name': 'RB International Pvt Ltd',
+        'currency': 'MVR',
+        'cvv': '472'
+      })
+    }
+  }
+
+  useEffect(() => {
+    if (currencyCode) get_bank_details_based_country(currencyCode)
+  }, [currencyCode])
 
   const onPaymentSuccess = async () => {
     try {
@@ -144,6 +178,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
           />
         </CardContent>
       </Card>
+      <BankDetailsCard details={bankAccountDetails} />
 
       <PhotoOrPdfUpload handlePaymentAndOrder={handlePaymentAndOrder} onPaymentSuccess={onPaymentSuccess} onPaymentFailure={onPaymentFailure} />
 

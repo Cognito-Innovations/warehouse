@@ -2,7 +2,9 @@
 
 import React from "react";
 import { ecommerceData } from "@/data/ecommerceData";
-import { Box, Paper, CardMedia, Typography, Skeleton } from "@mui/material";
+import { useRouter } from "next/navigation";
+import { ROUTES } from "@/utils/constants";
+import { Box, Paper, CardMedia, Typography } from "@mui/material";
 import { ProductDetailImageSectionProps } from "@/types/ecommerce";
 import ProductPreviewSkeleton from "./skeleton-loader/ProductPreviewSkeleton";
 
@@ -14,6 +16,12 @@ export default function ProductDetailImageSection({
 }: ProductDetailImageSectionProps) {
   const placeholderImage = `https://placehold.co/100x100?text=${product.name}`;
   const imageUrl = product.image_url || placeholderImage;
+  const router = useRouter();
+
+  const handleAddClick = (selectedProduct: typeof product) => {
+    router.push(`${ROUTES.PRODUCT}/${selectedProduct.slug}`);
+  };
+
 
   return (
     <Box sx={{ flex: { xs: "1 1 100%", lg: "1 1 50%" } }}>
@@ -37,7 +45,7 @@ export default function ProductDetailImageSection({
               left: 0,
               width: "100%",
               height: "100%",
-              objectFit: "cover",
+              objectFit: "contain",
             }}
             onError={(e: any) => {
               e.currentTarget.src = placeholderImage;
@@ -73,7 +81,7 @@ export default function ProductDetailImageSection({
                       ? ecommerceData.ui.colors.searchBackground
                       : "transparent",
                 }}
-                onClick={() => onProductSelect(previewProduct)}
+                onClick={()=>handleAddClick(previewProduct)}
               >
                 <Box
                   sx={{
@@ -91,7 +99,7 @@ export default function ProductDetailImageSection({
                       image={previewProduct.image_url || "https://placehold.co/100x100?text=No+Image"}
                       alt={previewProduct.name}
                       sx={{ 
-                        objectFit: "cover", 
+                        objectFit: "contain", 
                         width: "100%", 
                         height: "100%" 
                       }}

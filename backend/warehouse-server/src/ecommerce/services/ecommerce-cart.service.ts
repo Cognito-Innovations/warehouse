@@ -580,7 +580,8 @@ export class CartService {
     const totalAmount = items.reduce((sum, it) => sum + it.total_price, 0);
 
     const baseTotal = totalAmount - totalDiscount + totalDeliveryFee;
-    const platformFee = baseTotal * 0.05;
+    // const platformFee = baseTotal * 0.05;
+    const platformFee = 0;
     const payableTotal = baseTotal + platformFee;
 
     const computedCart: ComputedCart = {
@@ -737,7 +738,7 @@ export class CartService {
       total_discount: cart.total_discount
         ? await convert(cart.total_discount)
         : 0,
-      platform_fee: cart.platform_fee ? await convert(cart.platform_fee) : 0,
+      platform_fee: 0, //cart.platform_fee ? await convert(cart.platform_fee) :
     };
   }
 }

@@ -90,7 +90,6 @@ export default function CartItemCard({
       ? `Only ${item.product.stock_quantity} left`
       : "In Stock"
     : "Out of Stock";
-
   const currencyStr = currencySymbol || DEFAULT_CURRENCY_INFO.symbol;
 
   const formatLocalPrice = (price: number) => formatPrice(price, currencyStr);

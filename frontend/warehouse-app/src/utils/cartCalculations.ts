@@ -44,8 +44,8 @@ export const calculateCartTotals = (
     const discountedSubTotal = subtotal - discount;
 
     const baseTotal = discountedSubTotal + totalDeliveryFee;
-    const platformFee = baseTotal * 0.05;
-
+    // const platformFee = baseTotal * 0.05; //TODO: Uncomment When we need to consider platform fee
+    const platformFee = 0
     return {
         subtotal: round(subtotal),
         discount: round(discount),
