@@ -84,7 +84,7 @@ const SiteDown: React.FC = () => {
         </Typography>
 
         <Typography color="text.secondary">
-          Too many people are visiting at once. Please try again in a moment.
+          The website is currently down. Please try again in a moment.
         </Typography>
 
         <Button
