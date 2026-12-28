@@ -6,6 +6,7 @@ import ClientLayout from "../providers/ClientLayout";
 import Providers from "./providers";
 import EcommerceSkeletonLoader from "@/components/ecommerce/skeleton-loader/EcommerceSkeletonLoader";
 import LocationRequiredGate from "@/components/ecommerce/LocationRequiredGate";
+import SiteDown from "./site-down";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,12 +28,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <Providers>
           <ThemeProvider>
+          {
+            true ? <SiteDown />:
             <ClientLayout>
               <Suspense fallback={<EcommerceSkeletonLoader/>}>
                <LocationRequiredGate />
                 {children}
               </Suspense>
-            </ClientLayout>
+            </ClientLayout> 
+          }
           </ThemeProvider>
         </Providers>
       </body>
