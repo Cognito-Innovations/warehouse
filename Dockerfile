@@ -22,7 +22,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter warehouse-server build
 
 # Prune devDependencies to keep only production modules
-RUN pnpm --filter warehouse-server deploy --prod --legacy production
+RUN pnpm --filter warehouse-server deploy --legacy production
 
 # ---
 
