@@ -29,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Providers>
           <ThemeProvider>
           {
-            true ? <SiteDown />:
+            false ? <SiteDown />:
             <ClientLayout>
               <Suspense fallback={<EcommerceSkeletonLoader/>}>
                <LocationRequiredGate />

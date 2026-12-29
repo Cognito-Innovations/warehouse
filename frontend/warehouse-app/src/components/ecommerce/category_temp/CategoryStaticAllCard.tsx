@@ -10,7 +10,7 @@ interface CategoryStaticAllCardProps {
 
 const CategoryStaticAllCard = ({ onClick, isSelected }: CategoryStaticAllCardProps) => {
     const iconBgColor = TW_COLORS.primary;
-
+  
     return(
         <Box
           onClick={onClick}

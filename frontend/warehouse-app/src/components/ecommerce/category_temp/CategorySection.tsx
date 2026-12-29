@@ -13,7 +13,7 @@ import CategoryNavSkeleton from "../skeleton-loader/CategoryNavSkeleton";
 
 export default function CategorySection() {
   const router = useRouter();
-  const { selectedCategory, loading } = useCategoryStore();
+  const { selectedCategory, loading, setCategory } = useCategoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
 
@@ -41,10 +41,12 @@ export default function CategorySection() {
   };
 
   const handleAllClick = () => {
+    setCategory(null);
     router.push("/ecommerce");
   };
 
   const handleAssistedClick = () => {
+    setCategory("assisted");
     router.push("/ecommerce/assisted-shopping");
   };
 
@@ -71,7 +73,7 @@ export default function CategorySection() {
       >
         <CategoryStaticAllCard onClick={handleAllClick} isSelected={selectedCategory === null} />
         <CategoryStaticAssistedCard onClick={handleAssistedClick} isSelected={selectedCategory === "assisted"} />
-        
+
         {loading ? (
           <CategoryNavSkeleton />
         ) : (
@@ -83,7 +85,7 @@ export default function CategorySection() {
         <IconButton
           onClick={handleScroll}
           sx={{
-            display: { xs: "none", md: "flex" }, 
+            display: { xs: "none", md: "flex" },
             position: "absolute",
             right: { xs: -10, md: -20 },
             top: { xs: "50%", md: "20px" },

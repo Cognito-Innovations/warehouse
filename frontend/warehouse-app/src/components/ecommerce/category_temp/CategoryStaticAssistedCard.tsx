@@ -7,12 +7,23 @@ interface CategoryStaticAssistedCardProps {
   isSelected: boolean;
 }
 
-const CategoryStaticAssistedCard = ({ onClick, isSelected }: CategoryStaticAssistedCardProps) => {
+const CategoryStaticAssistedCard = ({
+  onClick,
+  isSelected,
+}: CategoryStaticAssistedCardProps) => {
   const iconBgColor = TW_COLORS.primary;
 
   return (
     <Box
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
       sx={{
         display: "flex",
         flexDirection: "column",
@@ -21,6 +32,10 @@ const CategoryStaticAssistedCard = ({ onClick, isSelected }: CategoryStaticAssis
         transition: "transform 0.2s ease-in-out",
         "&:hover": {
           transform: "translateY(-2px)",
+        },
+        "&:focus-visible": {
+          outline: `2px solid ${iconBgColor}`,
+          outlineOffset: 4,
         },
         minWidth: { xs: "140px", sm: "160px", md: "180px" },
         flexShrink: 0,
@@ -36,7 +51,9 @@ const CategoryStaticAssistedCard = ({ onClick, isSelected }: CategoryStaticAssis
           alignItems: "center",
           justifyContent: "center",
           mb: 2.5,
-          boxShadow: isSelected ? "0 2px 12px rgba(0,0,0,0.12)" : "none",
+          boxShadow: isSelected
+            ? "0 2px 12px rgba(0,0,0,0.12)"
+            : "none",
           transition: "all 0.2s ease-in-out",
           overflow: "hidden",
         }}

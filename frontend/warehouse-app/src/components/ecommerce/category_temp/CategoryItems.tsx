@@ -6,7 +6,14 @@ import { DEFAULT_IMG } from "@/utils/constants";
 
 const CategoryItems = () => {
   const router = useRouter();
-  const { categories, selectedCategory } = useCategoryStore();
+  const { categories, selectedCategory, setCategory } = useCategoryStore();
+
+  const handleCategoryClick = (slug: string) => {
+    if(slug){
+      setCategory(slug);
+      router.push(`/ecommerce/category/${slug}`);
+    }
+  };
 
   return (
     <>
@@ -16,16 +23,28 @@ const CategoryItems = () => {
         return (
           <Box
             key={`category-${category.slug}-${index}`}
-            onClick={() => {
-              router.push(`/ecommerce/category/${category.slug}`);
+            onClick={() => handleCategoryClick(category?.slug)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleCategoryClick(category.slug);
+              }
             }}
             sx={{
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               cursor: "pointer",
-              transition: "0.2s",
-              "&:hover": { transform: "translateY(-2px)" },
+              transition: "transform 0.2s",
+              "&:hover": {
+                transform: "translateY(-2px)",
+              },
+              "&:focus-visible": {
+                outline: "2px solid #d5c4ff",
+                outlineOffset: 4,
+              },
               minWidth: { xs: "80px", sm: "100px", md: "120px" },
               flexShrink: 0,
             }}
@@ -41,7 +60,7 @@ const CategoryItems = () => {
                 justifyContent: "center",
                 mb: 2.5,
                 boxShadow: isActive ? "0 2px 12px rgba(0,0,0,0.12)" : "none",
-                transition: "0.2s",
+                transition: "all 0.2s",
                 overflow: "hidden",
               }}
             >
