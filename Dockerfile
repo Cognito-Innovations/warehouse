@@ -1,29 +1,24 @@
-# Stage 1: Build Stage
-# This stage installs all dependencies, including devDependencies, to build the app.
-FROM node:24.7.0-alpine AS build
+# Stage 1: Build
+FROM node:22-alpine AS build
 
-# Set the working directory
 WORKDIR /app
 
-# Install pnpm
 RUN npm install -g pnpm@10.15.0
 
-# Copy root dependency definition files
-COPY pnpm-lock.yaml ./
-COPY package.json ./
+# Copy dependency definitions
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Copy the source code for the entire monorepo
+# Copy monorepo source
 COPY . .
 
-# Install all dependencies for the entire monorepo
+# Install dependencies
 RUN pnpm install --frozen-lockfile
 
-# Build the specific NestJS application (warehouse-server)
+# Build NestJS application
 RUN pnpm --filter warehouse-server build
 
-# Prune devDependencies to keep only production modules
-RUN pnpm --filter warehouse-server --prod --config.inject-workspace-packages=true deploy production
-
+# Deploy production dependencies
+RUN pnpm --filter warehouse-server --prod deploy --config.inject-workspace-packages=true production
 # ---
 
 # Stage 2: Production Stage
