@@ -2,7 +2,7 @@ packages:
   - 'backend/warehouse-server'
   - 'frontend/admin'
   - 'frontend/warehouse-app'
-injectWorkspacePackages: true
+
 allowBuilds:
   '@nestjs/core': true
   '@scarf/scarf': false

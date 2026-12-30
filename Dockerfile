@@ -5,8 +5,9 @@ WORKDIR /app
 
 RUN npm install -g pnpm@10.15.0
 
-# Copy dependency definitions
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# Copy root dependency definition files
+COPY pnpm-lock.yaml ./
+COPY package.json ./
 
 # Copy monorepo source
 COPY . .
