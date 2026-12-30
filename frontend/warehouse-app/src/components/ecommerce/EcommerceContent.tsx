@@ -24,7 +24,7 @@ interface EcommerceContentProps {
   slug?: string;
 }
 export default function EcommerceContent({ slug }: EcommerceContentProps) {
-  const { isLoaded, fetchLocationBasedOnUser } = useDetectUserLocation();
+  const { isLoaded } = useDetectUserLocation();
   const { user } = useAuth();
   const {
     products,
@@ -42,9 +42,10 @@ export default function EcommerceContent({ slug }: EcommerceContentProps) {
     minCount: 4
   });
 
-  useEffect(() => {
-    fetchLocationBasedOnUser((user as any)?.id);
-  }, [(user as any)?.id]);
+  // TODO: When need fetch locatin based on userid
+  // useEffect(() => {
+  //   fetchLocationBasedOnUser((user as any)?.id);
+  // }, [(user as any)?.id]);
 
 
   const handleRefresh = () => {

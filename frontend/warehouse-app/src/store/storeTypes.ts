@@ -67,7 +67,6 @@ export type LocationStore = {
   currencyRate: number;
   countryCode: string;
   isLoaded: boolean;
-  fetchLocationBasedOnUser: (userId?: string) => Promise<void>;
 }
 
 export type CheckoutState = {

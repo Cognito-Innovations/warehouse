@@ -1,7 +1,6 @@
 "use client";
 import React, { createContext, useContext, ReactNode, useMemo, useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
-import { useDetectUserLocation } from "@/store/useDetectUserLocation";
 import { useCartStore } from "@/store/cartStore";
 import { clearBrowserStorage, clearAllCookies } from "../lib/cookieUtils";
 
@@ -56,7 +55,6 @@ const defaultUser: User = {
 };
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children, session: initialSession }) => {
-  const { fetchLocationBasedOnUser } = useDetectUserLocation();
   const {
     setUserId,
     getCart,
@@ -106,9 +104,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, session: i
       getCartData(userId);
     }
     setUserId(userId);
-    if (typeof window !== 'undefined') {
-      fetchLocationBasedOnUser(userId);
-    }
+    // TODO: When location based on user required, need to fetch
+    // if (typeof window !== 'undefined') {
+    //   fetchLocationBasedOnUser(userId);
+    // }
   }, [userId]);
 
 
