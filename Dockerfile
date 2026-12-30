@@ -19,7 +19,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter warehouse-server build
 
 # Deploy production dependencies
-RUN pnpm --filter warehouse-server --prod deploy production
+RUN pnpm --filter warehouse-server --prod deploy --legacy production
 # ---
 
 # Stage 2: Production Stage
