@@ -22,7 +22,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter warehouse-server build
 
 # Prune devDependencies to keep only production modules
-RUN pnpm --filter warehouse-server --prod deploy production
+RUN pnpm --filter warehouse-server --prod --config.inject-workspace-packages=true deploy production
 
 # ---
 
