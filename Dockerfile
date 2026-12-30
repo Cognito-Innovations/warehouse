@@ -9,14 +9,14 @@ WORKDIR /app
 RUN npm install -g pnpm@10.15.0
 
 # Copy root dependency definition files
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
-COPY backend/warehouse-server/package.json ./backend/warehouse-server/package.json
-
-# Install all dependencies for the entire monorepo
-RUN pnpm install --frozen-lockfile
+COPY pnpm-lock.yaml ./
+COPY package.json ./
 
 # Copy the source code for the entire monorepo
 COPY . .
+
+# Install all dependencies for the entire monorepo
+RUN pnpm install --frozen-lockfile
 
 # Build the specific NestJS application (warehouse-server)
 RUN pnpm --filter warehouse-server build
