@@ -10,6 +10,7 @@ RUN npm install -g pnpm@10.15.0
 
 # Copy root dependency definition files
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
+COPY backend/warehouse-server/package.json ./backend/warehouse-server/package.json
 
 # Install all dependencies for the entire monorepo
 RUN pnpm install --frozen-lockfile
